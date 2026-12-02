@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Mémoire de l'Eau</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Palette : abysses, océan, turquoise, écume, or pâle. Mise en page : site à pages (une vue à la fois), bandeau illustré par page, cartes illustrées, couleur d'accent propre à chaque page. */
+:root{
+  --abyss:#031a2e; --deep:#07395c; --ocean:#1380a8; --turq:#3fc1d3; --foam:#d3f1f7; --gold:#ecd18a;
+  --ink:#eaf7fb; --ink-soft:#b9d9e5; --panel:rgba(5,34,58,.8); --line:rgba(120,205,225,.28); --acc:#3fc1d3;
+  --display:"Cormorant Garamond","Iowan Old Style",Georgia,serif; --body:"Jost","Helvetica Neue",Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--abyss);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+a{color:var(--acc)} a:hover{color:#fff}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:4px}
+.wrap{position:relative;z-index:1}
+.ltr{display:inline-block;transform-origin:50% 100%;will-change:transform,opacity}
+#fg{position:fixed;inset:0;width:100%;height:100%;z-index:10;pointer-events:none}
+header.nav{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(3,26,46,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1220px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:18px;min-height:62px}
+.brand{font-family:var(--display);font-size:1.6rem;font-weight:700;color:var(--foam);text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.brand svg{width:22px;height:28px}
+.brand span{color:var(--gold)}
+nav ul{list-style:none;margin:0;padding:0;display:flex;gap:2px;flex-wrap:wrap}
+nav a{display:block;padding:8px 10px;border-radius:999px;color:var(--ink-soft);text-decoration:none;font-size:.9rem;font-weight:500}
+nav a:hover{background:rgba(63,193,211,.18);color:#fff}
+nav a.on{background:var(--turq);color:#032033;font-weight:600}
+#burger{display:none;margin-left:auto;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+@media(max-width:1060px){
+ #burger{display:block}
+ nav{position:absolute;top:62px;left:0;right:0;background:rgba(3,26,46,.98);border-bottom:1px solid var(--line);display:none;padding:10px 20px 16px}
+ nav.open{display:block} nav ul{flex-direction:column}
+}
+main{max-width:1220px;margin:0 auto;padding:0 20px}
+.page{display:none;padding-top:62px;animation:in .5s ease}
+.page.active{display:block}
+@keyframes in{from{opacity:.0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* bandeau de page */
+.banner{margin:22px 0 34px;border-radius:26px;overflow:hidden;border:1px solid var(--line);position:relative;display:grid;grid-template-columns:1.1fr .9fr;min-height:300px;background:linear-gradient(120deg,rgba(3,26,46,.94),color-mix(in srgb,var(--acc) 22%,rgba(3,26,46,.9)))}
+.banner .t{padding:44px 40px;display:flex;flex-direction:column;justify-content:center}
+.banner .art{position:relative;min-height:240px}
+.banner .art svg{position:absolute;inset:0;width:100%;height:100%}
+.eyebrow{letter-spacing:.26em;text-transform:uppercase;font-size:.78rem;color:var(--gold);font-weight:600}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(2.4rem,6vw,4.2rem);line-height:1.02;margin:.15em 0 .25em;color:#fff;text-wrap:balance}
+.banner p{margin:0;color:var(--foam);font-size:1.12rem;max-width:520px}
+@media(max-width:820px){.banner{grid-template-columns:1fr}.banner .art{order:-1;min-height:170px}.banner .t{padding:26px 22px}}
+/* accueil */
+.hero{padding:96px 0 30px;text-align:center}
+.hero h1{font-size:clamp(3rem,9vw,6.4rem);text-shadow:0 2px 30px rgba(3,26,46,.9)}
+.lead{max-width:700px;margin:0 auto;color:var(--foam);font-size:1.24rem;text-shadow:0 1px 16px rgba(3,26,46,.95)}
+.cta{display:inline-block;margin-top:26px;padding:14px 28px;border-radius:999px;background:var(--turq);color:#032033;font-weight:600;text-decoration:none}
+.cta:hover{background:#fff;color:#032033}
+h2{font-family:var(--display);font-weight:700;font-size:clamp(1.9rem,4vw,2.7rem);line-height:1.1;margin:0 0 .4em;color:#fff;text-wrap:balance}
+.sechead{text-align:center;margin:50px 0 24px}
+.sechead small{display:block;font-size:.78rem;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:8px}
+h3{font-family:var(--display);font-size:1.5rem;margin:0 0 .3em;color:var(--foam)}
+.intro{max-width:760px;color:var(--ink-soft);margin:0 0 26px;font-size:1.05rem}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px;backdrop-filter:blur(6px)}
+.grid{display:grid;gap:20px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(330px,1fr))}
+/* cartes sommaire illustrées */
+a.tile{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s}
+a.tile:hover{transform:translateY(-6px);border-color:var(--c);box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.tile .pic{height:160px;position:relative;border-bottom:1px solid var(--line)}
+.tile .pic svg{position:absolute;inset:0;width:100%;height:100%}
+.tile .n{position:absolute;top:12px;left:14px;z-index:2;font-family:var(--display);font-size:2.3rem;line-height:1;color:var(--gold);text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.tile .bd{padding:18px 20px 22px}
+.tile b{display:block;font-family:var(--display);font-size:1.55rem;color:#fff;line-height:1.1;margin-bottom:6px}
+.tile span.d{color:var(--ink-soft);font-size:.95rem}
+.tile .go{display:block;margin-top:12px;color:var(--c);font-weight:600;font-size:.9rem}
+.quote-band{margin:56px 0 10px;padding:42px 30px;text-align:center;border-radius:24px;background:linear-gradient(135deg,rgba(19,128,168,.35),rgba(3,26,46,.8));border:1px solid var(--line)}
+.quote-band p{font-family:var(--display);font-size:clamp(1.5rem,3.4vw,2.3rem);line-height:1.3;color:#fff;max-width:820px;margin:0 auto}
+.quote-band cite{display:block;margin-top:12px;color:var(--gold);font-style:normal;letter-spacing:.14em;text-transform:uppercase;font-size:.8rem}
+/* pagination bas de page */
+.pager{display:flex;justify-content:space-between;gap:14px;margin:50px 0 10px;flex-wrap:wrap}
+.pager a{flex:1 1 240px;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 20px}
+.pager a:hover{border-color:var(--acc)}
+.pager small{display:block;color:var(--gold);letter-spacing:.18em;text-transform:uppercase;font-size:.72rem;font-weight:600}
+.pager b{font-family:var(--display);font-size:1.4rem;color:#fff}
+.pager a.r{text-align:right}
+/* thèmes etc */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.chip{border:1px solid var(--line);background:rgba(7,57,92,.7);color:var(--ink);border-radius:999px;padding:8px 16px;font:inherit;font-size:.92rem;cursor:pointer}
+.chip:hover{border-color:var(--acc)}
+.chip[aria-pressed="true"]{background:var(--acc);color:#032033;border-color:var(--acc);font-weight:600}
+.tcard{padding:0;overflow:hidden}
+.tcard .ph{height:110px;position:relative;border-bottom:1px solid var(--line)}
+.tcard .ph svg{position:absolute;inset:0;width:100%;height:100%}
+.tcard .bd{padding:20px 24px 24px}
+.tcard blockquote{margin:12px 0 0;padding:0 0 0 16px;border-left:3px solid var(--acc);color:var(--foam);font-family:var(--display);font-size:1.2rem;line-height:1.45}
+.tcard .src{display:block;margin-top:8px;font-size:.82rem;color:var(--ink-soft);font-family:var(--body)}
+.tcard p{margin:.4em 0}
+.tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.timeline{display:grid;gap:20px;grid-template-columns:minmax(230px,300px) 1fr}
+@media(max-width:820px){.timeline{grid-template-columns:1fr}}
+.tl-list{display:flex;flex-direction:column;gap:8px}
+.tl-btn{text-align:left;border:1px solid var(--line);background:rgba(7,57,92,.6);color:var(--ink);border-radius:12px;padding:12px 14px;font:inherit;cursor:pointer}
+.tl-btn b{display:block;color:var(--gold);font-size:.82rem;letter-spacing:.1em}
+.tl-btn[aria-selected="true"]{background:var(--acc);color:#032033;border-color:var(--acc)}
+.tl-btn[aria-selected="true"] b{color:#032033}
+.tl-detail h3{font-size:1.8rem}
+.tl-detail ul{padding-left:20px;margin:.5em 0} .tl-detail li{margin:.35em 0}
+.caveat{margin-top:16px;padding:14px 16px;border-radius:12px;background:rgba(236,209,138,.12);border:1px solid rgba(236,209,138,.4);color:#f6e6b8;font-size:.95rem}
+.caveat b{color:var(--gold)}
+.lab{margin-top:24px}
+.lab label{display:block;font-weight:600;color:var(--foam);margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.readout{display:flex;flex-wrap:wrap;gap:20px;margin-top:10px}
+.readout div{flex:1 1 200px;background:rgba(3,26,46,.6);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.readout strong{display:block;font-family:var(--display);font-size:2rem;color:var(--gold);line-height:1.1}
+.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ocean),var(--turq));width:100%;transition:width .2s}
+.link-card{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:transform .2s,border-color .2s}
+.link-card:hover{transform:translateY(-4px);border-color:var(--acc)}
+.link-card .ph{height:120px;position:relative}
+.link-card .ph svg{position:absolute;inset:0;width:100%;height:100%}
+.link-card .bd{padding:16px 18px 20px;display:flex;flex-direction:column;gap:6px}
+.play{display:inline-flex;align-items:center;gap:8px;color:var(--acc);font-weight:600;font-size:.85rem;letter-spacing:.04em}
+.play::before{content:"";width:0;height:0;border-left:11px solid var(--acc);border-top:7px solid transparent;border-bottom:7px solid transparent}
+.link-card b{font-family:var(--display);font-size:1.35rem;color:#fff;line-height:1.2}
+.link-card .m{color:var(--ink-soft);font-size:.9rem}
+h3.sub{margin:34px 0 16px;font-size:1.8rem;color:var(--gold)}
+.book{display:flex;gap:18px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+.spine{flex:0 0 78px;height:116px;border-radius:6px 12px 12px 6px;box-shadow:inset 4px 0 0 rgba(255,255,255,.25),0 8px 18px rgba(0,0,0,.4);position:relative;overflow:hidden}
+.spine svg{position:absolute;inset:0;width:100%;height:100%}
+.book b{font-family:var(--display);font-size:1.35rem;color:#fff;line-height:1.2;display:block}
+.book .by{color:var(--gold);font-size:.88rem}
+.book p{margin:6px 0 0;color:var(--ink-soft);font-size:.93rem}
+.qgrid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;border-top:4px solid var(--acc)}
+.q .who{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.q p{margin:.5em 0;font-family:var(--display);font-size:1.28rem;line-height:1.4;color:var(--foam)}
+.q .ref{font-size:.85rem;color:var(--ink-soft)}
+details.chap{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+details.chap summary{cursor:pointer;padding:16px 20px;font-family:var(--display);font-size:1.3rem;color:#fff;list-style:none}
+details.chap summary::-webkit-details-marker{display:none}
+details.chap summary::before{content:"+";display:inline-block;width:1.4em;color:var(--acc);font-weight:700}
+details.chap[open] summary::before{content:"–"}
+details.chap .txt{padding:0 22px 14px;max-width:760px}
+details.chap .txt p{margin:0 0 1em}
+#tsearch{width:100%;max-width:460px;padding:12px 18px;border-radius:999px;border:1px solid var(--line);background:rgba(3,26,46,.85);color:var(--ink);font:inherit;margin-bottom:16px}
+mark{background:var(--gold);color:#032033;border-radius:3px;padding:0 2px}
+/* galerie */
+.fig{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.fig .im{aspect-ratio:5/3;position:relative}
+.fig .im svg{position:absolute;inset:0;width:100%;height:100%}
+.fig figcaption{padding:14px 18px 18px;font-size:.92rem;color:var(--ink-soft)}
+.fig figcaption b{display:block;font-family:var(--display);font-size:1.3rem;color:#fff}
+.fig .cr{display:block;margin-top:6px;font-size:.8rem;color:var(--gold)}
+.src-list a{display:inline-block;margin:4px 10px 4px 0}
+footer{position:relative;z-index:1;margin-top:70px;padding:34px 20px;text-align:center;color:var(--ink-soft);font-size:.9rem;background:rgba(3,26,46,.9);border-top:1px solid var(--line)}
+footer a{color:var(--foam)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+.modal{position:fixed;inset:0;z-index:100;background:rgba(2,14,26,.88);display:none;align-items:center;justify-content:center;padding:20px}
+.modal.open{display:flex}.modal .box{width:min(960px,100%)}.modal .vid{aspect-ratio:16/9;width:100%;border:0;border-radius:14px;background:#000}
+.modal button{margin-bottom:10px;float:right;background:var(--turq);color:#032033;border:0;border-radius:999px;padding:8px 18px;font:inherit;font-weight:600;cursor:pointer}
+.tribute{margin:46px 0 10px;padding:40px 28px 34px;border-radius:24px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(3,26,46,.88),rgba(7,57,92,.7));text-align:center}
+.tribute h2{margin-bottom:6px}.tribute .sub{color:var(--gold);letter-spacing:.24em;text-transform:uppercase;font-size:.78rem;font-weight:600}
+.tribute .intro-t{max-width:720px;margin:12px auto 26px;color:var(--foam);font-size:1.08rem}
+.tgrid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));text-align:left}
+.tgrid div{background:rgba(3,26,46,.6);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.tgrid b{display:block;font-family:var(--display);font-size:1.5rem;color:#fff;line-height:1.15}
+.tgrid .yr{color:var(--gold);font-size:.88rem;letter-spacing:.08em;margin:2px 0 8px;display:block}
+.tgrid p{margin:0;color:var(--ink-soft);font-size:.95rem}
+.tribute .end{margin:24px auto 0;max-width:640px;font-family:var(--display);font-size:1.3rem;color:var(--foam);font-style:italic}
+.hero{padding:84px 0 20px;text-align:center}
+.hero h1{font-size:clamp(2.8rem,6.2vw,5.6rem)}
+.hgrid{display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,1.45fr) minmax(230px,1fr);gap:22px;align-items:center}
+.side{display:flex;flex-direction:column;gap:12px}
+.sb{display:flex;align-items:center;gap:12px;text-align:left;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:9px 14px 9px 9px;transition:transform .2s,border-color .2s,background .2s}
+.sb:hover{transform:translateX(4px);border-color:var(--c);background:rgba(10,60,95,.9)}
+.side.r .sb:hover{transform:translateX(-4px)}
+.sb .im{flex:0 0 58px;height:58px;border-radius:12px;overflow:hidden;position:relative;border:1px solid var(--line)}
+.sb .im svg{position:absolute;inset:0;width:100%;height:100%}
+.sb b{display:block;font-family:var(--display);font-size:1.3rem;line-height:1.1;color:#fff}
+.sb b i{font-style:normal;color:var(--gold);margin-right:6px}
+.sb span.d{display:block;font-size:.82rem;line-height:1.3;color:var(--ink-soft);margin-top:2px}
+@media(max-width:960px){.hgrid{grid-template-columns:1fr 1fr}.hgrid .center{grid-column:1/-1;order:-1}.hero{padding-top:70px}}
+@media(max-width:560px){.hgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="wrap">
+<canvas id="fg" aria-hidden="true"></canvas>
+<header class="nav">
+ <div class="nav-in">
+  <a class="brand" href="#accueil"><svg viewBox="0 0 22 28" aria-hidden="true"><path d="M11 1C11 1 2 12 2 18a9 9 0 0018 0C20 12 11 1 11 1z" fill="#3fc1d3"/><path d="M7 18a4 4 0 004 4" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/></svg>Mémoire <span>de l'Eau</span></a>
+  <button id="burger" aria-expanded="false" aria-controls="menu">Menu</button>
+  <nav id="menu" aria-label="Menu principal"><ul id="navlist"></ul></nav>
+ </div>
+</header>
+
+<main>
+<!-- ACCUEIL -->
+<div class="page" data-page="accueil">
+ <section class="hero"><div class="hgrid"><nav class="side l" id="sideL" aria-label="Sections 1 à 4"></nav><div class="center"><div class="eyebrow">Une autre vision de l'eau</div><h1>La Mémoire<br>de l'Eau</h1><p class="lead">L'eau comme miroir de la conscience : les conférences de Jacques Collin, les travaux de Benveniste repris par Luc Montagnier, et les traditions sacrées de l'humanité.</p><a class="cta" href="#sommaire">Voir le sommaire détaillé</a></div><nav class="side r" id="sideR" aria-label="Sections 5 à 7"></nav></div></section>
+ <div class="sechead" id="sommaire"><small>Sommaire</small><h2>Sept portes vers l'eau</h2></div>
+ <div class="grid g3" id="tiles"></div>
+ <div class="quote-band"><p>« Nous sommes des êtres spirituels qui faisons une expérience physique, et l'eau est là comme une sorte d'intermédiaire. »</p><cite>Jacques Collin · L'eau, le miroir de notre âme</cite></div>
+ <section class="tribute" aria-labelledby="hom"><div class="sub">In memoriam</div><h2 id="hom">Ceux qui ont ouvert la voie</h2>
+<p class="intro-t">Ce site doit beaucoup à trois hommes qui ont consacré leur vie à interroger l'eau. Nous leur rendons hommage.</p>
+<div class="tgrid">
+<div><b>Jacques Collin</b><span class="yr">Auteur et conférencier</span><p>Il a voué sa vie à l'eau, à sa symbolique comme à son fonctionnement, et l'a racontée dans ses livres et ses conférences. Sa voix et ses mots guident ce site.</p></div>
+<div><b>Jacques Benveniste</b><span class="yr">1935 – 2004</span><p>Immunologiste, directeur de recherche à l'Inserm, il a proposé l'idée d'une « mémoire de l'eau » et l'a défendue avec ténacité, malgré la controverse. Il est mort à Paris le 3 octobre 2004.</p></div>
+<div><b>Luc Montagnier</b><span class="yr">1932 – 2022</span><p>Prix Nobel de médecine 2008 pour la découverte du virus du sida, il a repris les recherches de Benveniste et s'en disait proche. Il est mort le 8 février 2022.</p></div>
+</div>
+<p class="end">Que leur curiosité et leur courage continuent d'inspirer ceux qui regardent l'eau autrement.</p></section>
+
+</div>
+
+<!-- ESOTERISME -->
+<div class="page" data-page="esoterisme">
+ <div class="banner"><div class="t"><div class="eyebrow">Page 1 · L'eau ésotérique</div><h1>Ce que l'eau porte</h1><p>Mémoire cellulaire, conscience, karma, matière et lumière : les douze thèmes de la conférence de Jacques Collin.</p></div><div class="art" data-art="crystal"></div></div>
+ <p class="intro">Ces thèmes expriment la vision de l'auteur, pas des résultats scientifiques établis. Choisissez un thème ou affichez-les tous.</p>
+ <div class="chips" id="themes" role="group" aria-label="Filtrer les thèmes"></div>
+ <div class="grid g2" id="themeGrid"></div>
+</div>
+
+<!-- PROTOCOLES -->
+<div class="page" data-page="protocoles">
+ <div class="banner"><div class="t"><div class="eyebrow">Page 2 · Protocoles et expériences</div><h1>De Benveniste à Montagnier</h1><p>Les expériences sur la mémoire de l'eau, telles que publiées, et ce qu'en dit la communauté scientifique.</p></div><div class="art" data-art="dilution"></div></div>
+ <div class="timeline">
+  <div class="tl-list" id="tlList" role="tablist" aria-label="Expériences"></div>
+  <div class="panel tl-detail" id="tlDetail" role="tabpanel" aria-live="polite"></div>
+ </div>
+ <div class="panel lab">
+  <h3>Le calcul de la dilution</h3>
+  <p style="color:var(--ink-soft);margin-top:0">Hypothèse : 1 mL d'une solution à 1 mol/L, soit environ 6 × 10<sup>20</sup> molécules, diluée par étapes de 1 pour 10. Déplacez le curseur.</p>
+  <label for="dil">Nombre de dilutions successives : <span id="dilN">12</span></label>
+  <input type="range" id="dil" min="0" max="30" value="12">
+  <div class="readout">
+   <div><span>Molécules d'origine attendues</span><strong id="mol">—</strong><div class="bar"><i id="molBar"></i></div></div>
+   <div><span>Lecture</span><strong id="verdict" style="font-size:1.35rem">—</strong></div>
+  </div>
+  <p style="color:var(--ink-soft);font-size:.92rem;margin-bottom:0">Au-delà d'environ 20 dilutions, il ne reste statistiquement plus aucune molécule d'origine. C'est tout l'enjeu : Benveniste (jusqu'à 10<sup>-120</sup>) et Montagnier (jusqu'à 10<sup>-12</sup> et plus) supposent que l'eau garde une trace sans la molécule.</p>
+ </div>
+</div>
+
+<!-- VIDEOS -->
+<div class="page" data-page="videos">
+ <div class="banner"><div class="t"><div class="eyebrow">Page 3 · Vidéos</div><h1>Voir et écouter</h1><p>Conférences et entretiens de Jacques Collin, travaux de Luc Montagnier. Les liens s'ouvrent dans un nouvel onglet.</p></div><div class="art" data-art="play"></div></div>
+ <h3 class="sub">Jacques Collin</h3>
+ <div class="grid g3" id="vidCollin"></div>
+ <h3 class="sub">Luc Montagnier et la mémoire de l'eau</h3>
+ <div class="grid g3" id="vidMont"></div>
+</div>
+
+<!-- LIVRES -->
+<div class="page" data-page="livres">
+ <div class="banner"><div class="t"><div class="eyebrow">Page 4 · Livres</div><h1>Lire l'eau</h1><p>Les ouvrages de Jacques Collin et ceux d'autres auteurs, scientifiques ou non, qui ont écrit sur l'eau.</p></div><div class="art" data-art="books"></div></div>
+ <div class="chips" id="bookFilter" role="group" aria-label="Filtrer les livres">
+  <button class="chip" aria-pressed="true" data-f="all">Tous</button>
+  <button class="chip" aria-pressed="false" data-f="collin">Jacques Collin</button>
+  <button class="chip" aria-pressed="false" data-f="autres">Autres auteurs</button>
+ </div>
+ <div class="grid g2" id="bookGrid"></div>
+</div>
+
+<!-- RELIGIONS -->
+<div class="page" data-page="religions">
+ <div class="banner"><div class="t"><div class="eyebrow">Page 5 · Eau et religions</div><h1>L'eau, au cœur du sacré</h1><p>Monothéismes et religions anciennes : repères et références.</p></div><div class="art" data-art="sacred"></div></div>
+ <p class="intro">Les passages sont résumés ou cités brièvement. Consultez l'édition de votre choix pour le texte complet.</p>
+ <div class="chips" id="qFilter" role="group" aria-label="Filtrer les traditions">
+  <button class="chip" aria-pressed="true" data-f="all">Toutes</button>
+  <button class="chip" aria-pressed="false" data-f="mono">Religions monothéistes</button>
+  <button class="chip" aria-pressed="false" data-f="anc">Religions anciennes</button>
+ </div>
+ <div class="qgrid" id="qGrid"></div>
+</div>
+
+<!-- CONFERENCE -->
+<div class="page" data-page="conference">
+ <div class="banner"><div class="t"><div class="eyebrow">Page 6 · La conférence</div><h1>L'eau, le miroir de notre âme</h1><p>Transcription corrigée de la conférence de Jacques Collin, en 14 chapitres. Le texte s'arrête là où l'enregistrement s'interrompt.</p></div><div class="art" data-art="ripples"></div></div>
+ <input id="tsearch" type="search" placeholder="Rechercher un mot dans la conférence" aria-label="Rechercher dans la conférence">
+ <div id="chapters"></div>
+</div>
+
+<!-- GALERIE -->
+<div class="page" data-page="galerie">
+ <div class="banner"><div class="t"><div class="eyebrow">Page 7 · Galerie et sources</div><h1>Images de l'eau</h1><p>Illustrations du site et pistes pour trouver des photographies libres de droits.</p></div><div class="art" data-art="molecules"></div></div>
+ <div class="grid g3" id="gallery"></div>
+ <div class="panel" style="margin-top:28px">
+  <h3>Photographies : où les trouver</h3>
+  <p style="color:var(--ink-soft)">Ce site ne peut pas charger de photos hébergées ailleurs. Les illustrations ci-dessus sont des créations originales faites pour ce site. Pour des photographies réelles et libres de droits, voici les banques d'images où chercher, avec la licence à vérifier et la mention de l'auteur à reprendre pour chaque image.</p>
+  <div class="src-list">
+   <a href="https://commons.wikimedia.org/wiki/Category:Water_drops" target="_blank" rel="noopener">Wikimedia Commons · gouttes d'eau</a>
+   <a href="https://commons.wikimedia.org/wiki/Category:Ripples" target="_blank" rel="noopener">Wikimedia Commons · ondulations</a>
+   <a href="https://commons.wikimedia.org/wiki/Category:Snow_crystals" target="_blank" rel="noopener">Wikimedia Commons · cristaux de neige</a>
+   <a href="https://unsplash.com/s/photos/water" target="_blank" rel="noopener">Unsplash · eau</a>
+   <a href="https://www.pexels.com/search/water%20drop/" target="_blank" rel="noopener">Pexels · goutte d'eau</a>
+  </div>
+ </div>
+</div>
+
+<div class="pager" id="pager"></div>
+</main>
+<footer>
+ <p>Site de présentation, ouvrage de curiosité et de réflexion. Les propos ésotériques engagent leurs auteurs. Les expériences sur la mémoire de l'eau restent contestées par la majorité de la communauté scientifique et ne remplacent aucun avis médical.</p>
+ <p>Illustrations : créations originales pour ce site (voir la page Galerie).</p>
+</footer>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-label="Lecteur vidéo"><div class="box"><button id="mclose">Fermer</button><iframe class="vid" id="mframe" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen title="Vidéo"></iframe></div></div>
+<script>
+const CHAPTERS = [["Prologue — Une vie vouée à l'eau", ["Voilà, je suis Jacques Collin. Ma vie est consacrée, vouée à l'eau, tout du moins tout ce qui me reste à vivre. Et aujourd'hui, c'est le premier jour de ce qui me reste à vivre.", "Je voudrais parler de l'eau, mais non pas sur le plan strictement scientifique : surtout de ce qu'elle représente pour l'homme et pour la vie. Je crois que nous avons tous, au fond de nous-mêmes, dans notre mémoire cellulaire, l'histoire de cette vie. Et c'est l'eau qui la porte, c'est l'eau qui la transporte, c'est l'eau qui la donne.", "Jusqu'ici, bien sûr, l'eau nous paraît banale. Il y en a partout ; c'est quelque chose auquel on ne pense pas. Et pour moi, ç'a toujours été une surprise."]], ["Chapitre 1 — La rencontre avec l'eau", ["La première fois que j'ai eu un contact avec l'eau, j'ai ressenti au fond de moi-même une résonance, issue de tout un développement personnel. Il y a une quinzaine d'années, j'ai commencé à essayer de l'analyser et de la comprendre. Ce dialogue a commencé d'une façon discrète, presque effacée, et cette eau a commencé à me conter la vie du monde.", "J'ai alors découvert qu'elle n'était pas seulement capable de donner la vie, mais aussi de la transfigurer, et de nous faire remonter vers notre essence. Dans notre vie moderne, nous sommes sans cesse assaillis, agressés ; nous n'avons plus le souvenir de l'eau, ni surtout cette connexion, cette relation intime avec elle.", "Or l'eau fait des miracles — mais ces miracles sont fonction de notre état de conscience. Lorsque j'ai approché cette eau, ma vie était obscure : j'étais englué dans des problèmes de toutes sortes, professionnels, financiers, conjugaux, sentimentaux, et tout a explosé. Devant ce vide incroyable, l'eau l'a rempli et lui a donné une signification. J'ai vu que le vide, tel que nous le concevons, est rempli de notre conscience."]], ["Chapitre 2 — L'eau, interface entre deux mondes", ["C'est l'eau qui assure l'interface entre le monde magnifique d'où nous venons, ce monde qui a créé en quelque sorte le nôtre, et la matière. L'eau en est le canal, la transmission. C'est pourquoi nous devons avoir avec elle une relation non seulement intime, mais sacrée.", "Sachez que l'eau fait actuellement l'objet d'une recherche scientifique considérable. Lors d'un congrès, des physiciens se sont réunis et ont déclaré que l'eau était, en quelque sorte, le numéro un du hit-parade des énigmes de l'univers.", "Prenons conscience de ce que nous avons en nous : le corps humain contient environ 70 % d'eau, un bébé 85 %, une cellule 95 %. L'eau est partout. Comme me le disait un grand scientifique aujourd'hui disparu : « L'eau, c'est plus que tout ce que tu racontes. » Si l'on compte le nombre de molécules de notre corps, la moindre petite protéine est entourée de dix mille à quinze mille molécules d'eau : l'eau représente ainsi 99 % de toutes les molécules de notre corps. Et cette eau est ignorée, abandonnée par la médecine : pendant mes années d'études de médecine, il n'y a pas eu une seule heure de cours qui lui fût consacrée.", "Devant cette absence, j'ai décidé de me plonger dans l'eau et d'en comprendre non seulement la symbolique et la force, mais aussi le fonctionnement physique. Et cela va très loin, à tel point que la rencontre avec l'eau passe nécessairement par une rencontre avec soi-même, et donc avec sa conscience, qui nous fait découvrir des milieux spirituels incroyables."]], ["Chapitre 3 — Des êtres spirituels faisant une expérience physique", ["Il n'y a pas de miracle au sens d'une opposition à la nature : le miracle s'oppose à notre ignorance et à nos croyances. Nous sommes bloqués, nous avons posé des verrous partout, et pourtant nous avons une richesse incroyable à l'intérieur. L'eau peut amplifier ce phénomène, car elle a la capacité d'enregistrer, d'emmagasiner, de stocker toutes sortes d'informations, y compris les plus subtiles.", "Nous ne sommes pas un corps physique qui fait une expérience spirituelle : nous sommes des êtres spirituels qui faisons une expérience physique — ce qui est tout à fait l'inverse. L'eau est là comme une sorte d'intermédiaire ; elle intercède entre la magnificence des mondes spirituels et notre corps, ce corps qui est provisoire et précaire, nous le savons tous.", "Notre vie n'est qu'une parenthèse, peut-être une page parmi un grand livre en train de s'écrire. Pendant cet instant où nous expérimentons notre espace-temps, dans cette dimension universelle, l'eau est là pour exprimer la puissance, le pouvoir de notre Créateur. Suivre la voie de l'eau est quelque chose de très simple. Le problème, c'est que nous ne savons pas ce qu'est vraiment l'eau : nous l'utilisons tous les jours d'une façon banale et sans conscience."]], ["Chapitre 4 — Une eau confisquée, une eau en danger", ["L'humanité a souvent considéré l'eau comme une propriété personnelle, et en a fait très mauvais usage. L'eau qui nous est servie, récupérée par notre système industriel, hors de la nature, n'est plus qu'une eau dénaturée, qui n'apporte pas la vie et nous met même sur des terrains de maladie et de mort. Il va falloir la changer, la régénérer.", "L'eau qui sert à la vie, telle que vous pouvez la voir ici dans ces ruisseaux, est quelque chose de très rare. L'eau n'est pas rare sur la terre : on parle d'un milliard quatre cents millions de kilomètres cubes. Imaginez maintenant toute l'eau de la Terre ramenée à un mètre cube : l'eau utilisée par la vie, celle qui donne cette vibration, cet amour du monde, cette nature, tout ce grouillement d'animaux, régénérée par le cycle des pluies et de l'évaporation, ne représente même pas un dé à coudre.", "C'est cette eau-là que l'humanité récupère, surtout aujourd'hui, à des fins purement commerciales. Cette eau a été confisquée à l'homme, et elle se dégrade plus vite qu'elle ne se régénère. Le cycle de l'eau est en danger, dans sa qualité mais aussi dans sa quantité ; les bouleversements climatiques annoncés vont poser de graves questions, et nous n'avons pas de solution au niveau de notre civilisation. Si nous ne changeons pas de conscience, nous aurons l'eau que nous méritons — et cette eau nous met déjà sur les terrains de la dégénérescence et de la mort. L'eau et la vie, il faut les respecter."]], ["Chapitre 5 — L'eau couvre toute la connaissance", ["J'ai pu, à travers toutes ces réflexions, écrire des livres sur l'eau. Ils m'ont permis de comprendre que si l'eau est incomprise, c'est tout simplement parce qu'elle couvre toutes les disciplines scientifiques, philosophiques et mythiques du monde : dans sa symbolique comme dans sa constitution physique. Pour comprendre l'eau, il faudrait être à la fois médecin, physicien, biologiste, chimiste, et faire aussi de la physique quantique. L'eau couvre toute la connaissance humaine : c'est tout son secret et son mystère.", "Notre science actuelle est dans une impasse : nous ne faisons plus de grandes découvertes, nous ne faisons que de la technologie, une sorte de quincaillerie au regard de la puissance et du mystère du monde. Ceux qui étudient l'eau en fractionnent complètement la connaissance : un physicien et un chimiste n'arrivent même plus à se comprendre, le chimiste ne comprend pas le médecin, et le physicien quantique est tout à fait en dehors du monde purement matériel des choses.", "Il faut donc replacer l'eau entre cet univers immense dans lequel nous vivons et nous-mêmes, et savoir que l'eau utilise toutes les dimensions à la fois, au niveau quantique et bien au-delà, puisqu'elle porte en quelque sorte notre conscience vers sa source. En buvant l'eau, en la conscientisant, nous régénérons notre corps. Nous aurons des transformations, et aussi des ouvertures extraordinaires sur les plans physique, mental, psychologique et spirituel."]], ["Chapitre 6 — Retrouver son essence", ["Je pense que nous sommes sur cette planète pour vivre une expérience, et vivre cette expérience, c'est avant tout capter notre essence, ce que nous sommes. Nous existons déjà dans d'autres dimensions, mais nous ne le savons plus. Les religions l'ont enseigné, plus ou moins cryptée ; mais cela reste une sorte de message oublié. Nous sommes dans un labyrinthe, nous fonctionnons sans savoir où nous allons. L'eau nous montre une voie.", "Il suffit de boire un verre d'eau — à condition qu'elle soit débarrassée de tous ses miasmes, et qu'elle ait déjà subi une transformation, qu'elle soit en relation avec les mondes invisibles. Ces mondes invisibles sont, à mon avis, notre essence : c'est là que se trouvent notre conscience, notre spiritualité. Et l'eau peut les capter. Nous l'avons montré à travers toutes sortes d'expériences scientifiques. Si la science actuelle ne veut pas le reconnaître, c'est qu'elle a perdu ses repères ; mais nous voyons de plus en plus de chercheurs comprendre que l'eau a la faculté, si nous la comprenons, d'amplifier notre vie.", "Ce n'est pas abstrait, ce n'est pas un mythe ni une légende : c'est quotidien. Vous pouvez boire l'eau de votre robinet ou celle d'une bouteille et la transformer, à condition de lui rendre sa pureté originelle. Il faut que cette eau soit libre, qu'elle puisse fonctionner dans nos cellules, y apporter sa nourriture et sa vibration — tout cela étant capté à partir de mondes essentiellement invisibles, ce qui est tout à fait normal, puisque nous n'avons rien dans nos perceptions pour les saisir."]], ["Chapitre 7 — Une longue marche intérieure", ["Pour comprendre l'eau, il faut faire un effort vers une autre conscience, vers notre point central, vers notre vie intérieure. Sans cela, vous n'avez aucune possibilité de comprendre l'eau. Cette compréhension est une longue marche à travers vous-même ; vous ne pouvez compter que sur votre propre esprit, votre propre force — et cette force, c'est l'eau qui vous la transmettra. Une fois que vous aurez libéré les portes de votre corps biologique, la vie fera irruption dans votre incarnation.", "Cela ne résoudra pas tous vos problèmes — vous les aurez toujours — mais vous pourrez les sublimer. Ce dont je suis sûr, et que vous pouvez dès maintenant comprendre, c'est que cette eau a la possibilité de vous décharger de votre karma, disons le mot : de vous purifier, de vous laver. Progressivement, tous ces destins malheureux, toutes ces fatalités qui vous écrasent, fondent et disparaissent, et petit à petit un monde merveilleux vient prendre place.", "Vous le verrez souvent par des événements insolites, des synchronicités, des intuitions : en contact avec ces mondes-là, votre chemin s'ouvrira d'une façon éclairée, lumineuse, et vous aurez l'impression d'être guidé. Dans toutes les religions, dans toutes les civilisations, l'eau était au cœur même du sacré. Il s'agit de redonner ce sens du sacré à l'eau — et vous pouvez le faire dans votre cuisine, dans votre salle de bain ; nul besoin d'aller dans des lieux extraordinaires, même si c'est encore mieux de le faire dans des lieux extraordinaires. Dans la vie trépidante de tous les jours, prise entre les problèmes professionnels, familiaux, financiers, vous avez là une possibilité d'ouvrir une porte."]], ["Chapitre 8 — Les cellules, l'eau et la lumière", ["Nous ne sommes que lumière, n'oublions pas. Vos soixante mille milliards de cellules — à peu près le nombre de cellules d'une personne normale — fonctionnent entre elles sans arrêt à travers l'eau. L'eau se structure, se forme, pour que les cellules puissent communiquer entre elles. Il faut que votre eau cellulaire soit claire, pure, libre de ces charges qui bloquent les systèmes d'information entre nos cellules. Je ne vais pas entrer dans toute cette discussion ; je l'écris dans mes livres.", "Ce que je ressens aujourd'hui, devant cette nature extraordinaire, ces lumières, cette magnificence de la création, c'est que cette eau qui coule est capable de vous apporter la santé morale, physique, psychique et spirituelle. C'est une ligne de force qui intervient automatiquement dans votre incarnation."]], ["Chapitre 9 — Apprendre l'eau : la pratique quotidienne", ["Apprenez l'eau — et l'eau, cela s'apprend tout simplement en la buvant d'une façon consciente, en lui donnant cette dimension. La chose la plus curieuse qui arrive à un certain moment, c'est que le dialogue que vous avez avec l'eau dépend de ce que vous lui donnez : de la conscience que vous en avez, de la vénération et du respect que vous lui portez. Vous avez alors un phénomène récurrent qui amplifie considérablement la résonance dans votre corps. Et cette eau, quelque part, vous remerciera aussi : la gratitude qu'elle aura envers vous vient de celle que vous avez eue envers elle. C'est cet échange, superbe, qui donne une sorte d'amour à tous ; peu à peu, cet amour s'infiltre dans votre chair, dans vos cellules, dans le moindre interstice des choses.", "Vous verrez alors que votre environnement change progressivement, et que ce qui vous paraissait pesant, cette espèce de fatalité du monde, disparaît peu à peu. Ce n'est pas facile : c'est un chemin qu'il faut prendre, et tout dépend à quel point on le prend. Il faut sentir chaque jour une progression ; c'est une pensée de chaque instant, mais ce n'est pas difficile dans la mesure où l'on reste avec elle.", "C'est très simple : avant de vous coucher le soir, posez un verre d'eau sur votre table de nuit, et endormez-vous en pensant à cette eau, en vous disant : « Demain matin, je la bois. » Tous les voyages que vous ferez cette nuit à travers vos rêves, dans ce monde incroyable où nous disparaissons dans notre sommeil, vous les apportez à l'eau. Le matin, vous la buvez, et vous verrez progressivement que quelque chose a changé. C'est imperceptible au départ, mais il ne faut surtout pas abandonner : il faut persévérer.", "C'est comme un gros Boeing qui décolle : pendant des kilomètres de piste, rien ne se passe ; les passagers regardent par le hublot, un peu effrayés, se demandant si l'avion va s'élever. Et puis tout d'un coup, un centimètre — simplement un centimètre — il s'est levé après un parcours incroyable ; alors tout se passe, il se cabre et monte très vite. Ce n'est pas évident parce que nous avons été tellement coupés de la source, de toute cette transcendance, que nous ne la vivons pas quotidiennement."]], ["Chapitre 10 — La matière, la mémoire et la mort", ["Nous pensons qu'il y a des sauveurs, des entités religieuses, des entités spirituelles, mais tout cela n'est pas prégnant dans notre vie ; cela doit pouvoir fonctionner et vivre avec nous. Nous faisons partie de ce monde, nous en venons. Pourquoi sommes-nous abandonnés sur cette planète, pourquoi avons-nous fait des bêtises, quelle est l'histoire de la chute ? C'est une histoire incroyable, inimaginable ; nous n'en avons plus la mémoire. Notre histoire, nous ne la connaissons pas au-delà de six mille ans : nous n'avons que des hypothèses, enfermés dans notre matérialité.", "Cette matérialité n'est que provisoire. Des savants, des scientifiques réunis pour expliquer ce qu'est la matière ont constaté qu'en définitive elle n'existe pas : ils ont parlé d'une « hallucination informationnelle » — voyez un peu le terme. Plus on la décompose, plus elle devient évanescente : quels que soient les laboratoires, elle disparaît dans un monde qui n'a plus rien à voir avec la sensation que nous avons de la matière. Nous sommes dans l'illusion, et l'eau capte toutes nos sensations et permet de construire les formes de la vie.", "Si nous avons une forme, c'est que cette forme préexistait quelque part : on commence à découvrir ce que l'on appelle les champs morphogénétiques. L'eau capte toutes ces informations, qui sont réceptionnées dans nos cellules, à travers l'ADN notamment. Cette eau porte ainsi la vie, obstinément, à travers les âges : c'est toute une épopée. Et nous, nous enregistrons toutes nos émotions, la beauté que nous voyons, l'amour que nous avons, mais aussi nos violences, nos rancœurs : tout s'inscrit dans la matière et dans nos cellules. Nous sommes des mémoires, un concentré de mémoire sur l'axe du temps.", "La mort n'est alors rien du tout : c'est toute cette information, c'est-à-dire notre propre vie, qui est relarguée à travers un autre plan. Je n'ai pas le temps aujourd'hui de l'expliquer scientifiquement, mais nous avons de plus en plus d'indices : au moment où l'expérience se termine, toutes nos cellules relarguent cette information, tout ce que nous avons aimé, tout ce que nous avons voulu, une sorte de double de nous-mêmes qui passe sur un autre plan, au niveau de la conscience que nous avons des choses. Nous refaisons toujours les choses, mais de plus en plus haut : c'est une spirale qui repasse toujours sur le même point, mais sur un plan différent. C'est cela, l'évolution."]], ["Chapitre 11 — La croix, les cinq éléments et l'incarnation", ["Nous ne savons pas encore tout cela, mais l'eau nous permet d'entrer en relation avec tout ce monde. Il faut avoir en même temps une sorte de conscience de l'eau pour comprendre que nous sommes sur l'axe de la vie, au centre de la croix.", "Quand je parle de la croix, il ne s'agit pas de la croix du Calvaire, mais d'une croix intemporelle que l'on rencontre dans toutes les civilisations : celle des quatre éléments — la terre, le ciel, l'eau et le feu — et le cinquième élément, c'est l'homme, c'est l'esprit. Nous sommes ce cinquième élément, et nous devons donc traduire notre spiritualité dans notre incarnation. C'est important : cette incarnation, nous devons la vivre ; si nous n'y parvenons pas, nous serons obligés de recommencer quelque part ailleurs et autrement. Vivons-la donc de la façon la plus intense, la plus forte. L'eau peut nous y aider : c'est un chemin tellement naturel, tellement ouvert sur le monde supérieur, qu'il n'y a aucune raison de ne pas l'utiliser."]], ["Chapitre 12 — La goutte d'eau, reflet du Créateur", ["Rien ne peut naître sur cette planète sans une goutte d'eau. Cette goutte d'eau est le reflet de notre incarnation, le reflet du pouvoir du Créateur. Le Créateur a voulu nous donner, à nous qui sommes des êtres spirituels, cette liberté. Nous ne l'avons pas toujours utilisée au mieux, mais au moins nous faisons ces expériences, car un jour ou l'autre le Créateur reprendra sa création vers Lui.", "Cette pulsion, cette vibration, ce rythme de la création, fait que la beauté de la création est que tout est fait dans un amour profond, sublime ; et l'eau peut en capter la moindre parcelle. Nous sommes tous intimement reliés, corrélés avec tout l'univers : cela a été démontré en physique quantique, et il n'y a pas lieu de le trouver extraordinaire. Nous sommes vraiment au cœur du problème, au cœur de nous-mêmes, avec l'eau. Ce que j'ai écrit dans mes livres, c'est toute cette communication, toutes ces découvertes que nous faisons actuellement et qui confirment de plus en plus ce que j'avance, y compris au niveau scientifique."]], ["Chapitre 13 — L'eau se réveille : Masaru Emoto et le pouvoir de la pensée", ["Si le monde est dans cet enfer actuellement, c'est qu'il va y avoir une sorte de renaissance. Cela se lit maintenant, avec l'élévation des consciences que l'on voit à gauche, à droite, partout, au centre, en haut et en bas. L'eau va pouvoir nous réunir avec notre essence ; cette pulsation, ce battement du monde et de la vie, c'est l'eau qui le porte.", "Un jour, un scientifique me demandait : « Comment se fait-il que l'eau change de nature ? Nous n'avons plus la même observation de l'eau qu'il y a dix ans. » On a l'impression que l'eau se réveille ; c'est à peu près cela. L'eau se prête maintenant à notre observation, même si on ne la comprend pas encore : elle s'ouvre de plus en plus.", "Quand nous voyons les travaux de Masaru Emoto, ce Japonais, sur la construction des formes, sur la manière dont l'eau enregistre la sensibilité de la pensée, des formes, des sons, de la musique, et traduit la beauté ou la laideur, la violence ou l'amour selon les vibrations qu'elle reçoit, cela prouve que notre eau intérieure est chaque jour, sans arrêt, inondée d'amour ou agressée par toutes sortes de choses. Cette eau retransmet fidèlement ce que nous pensons. Comme le disait Jésus il y a deux mille ans : « Il vous sera fait comme vous pensez. » Nous avons des potentialités énormes si nous prenons en charge notre destin, au lieu d'en subir la fatalité. L'eau est là pour canaliser toutes les formes de vie, et pour vous éclairer sur la vie que vous devez prendre."]], ["Chapitre 14 — Épilogue : l'amour, source de toute chose", ["Nous sommes écrasés dans cette civilisation, mais regardez un instant de silence, un instant où vous avez la possibilité de vous ouvrir : toute votre eau intérieure se met à fonctionner, et vos cellules sont baignées d'une nouvelle lumière. Cette communion est extraordinaire.", "Pensez à votre intérieur. Pensez à boire une eau, à la conscientiser, à lui donner l'amour de vous-même : l'amour de vous-même, c'est l'amour du monde, il n'y en a pas d'autre. La principale force du monde, de la création du monde, c'est l'amour pur. C'est extraordinaire de savoir qu'à partir de là tout s'est défini, tout a été donné — et je dirais même que toutes nos bêtises ont été faites aussi, et nous en faisons encore beaucoup, mais ce n'est pas grave. Le temps n'existe pas pour la création. L'eau est là : il faut nous en servir, l'utiliser comme quelque chose de mystérieux, mais aussi de divin.", "Cette eau est porteuse de la vie. La mère porte le bébé dans son ventre, et le bébé n'est qu'un être aquatique : il y a 95 % d'eau dans le placenta. Et il y a là une chose extraordinaire, pour ce petit fœtus humain qui commence à naître…", "[La transcription s'interrompt ici : la fin de l'enregistrement n'est pas disponible.]"]]];
+const THEMES=[
+ {id:"memoire",t:"Mémoire cellulaire",p:"L'eau porte, transporte et donne l'histoire de la vie. Nous enregistrons nos émotions, nos beautés comme nos rancœurs, dans la matière et dans nos cellules.",q:"Nous sommes des mémoires, un concentré de mémoire sur l'axe du temps.",s:"Ch. 10"},
+ {id:"interface",t:"L'eau, interface entre deux mondes",p:"L'eau est le canal entre le monde d'où nous venons et la matière. Elle intercède entre la magnificence des mondes spirituels et notre corps provisoire.",q:"Nous sommes des êtres spirituels qui faisons une expérience physique.",s:"Ch. 2 et 3"},
+ {id:"corps",t:"99 % de nos molécules",p:"70 % du corps adulte, 85 % chez le bébé, 95 % dans une cellule. Une protéine est entourée de 10 000 à 15 000 molécules d'eau : l'eau serait 99 % de nos molécules.",q:"Cette eau est ignorée, abandonnée par la médecine.",s:"Ch. 2"},
+ {id:"pratique",t:"Boire consciemment",p:"Poser un verre d'eau sur sa table de nuit, s'endormir en pensant à elle, la boire au réveil. L'auteur compare la persévérance au décollage d'un avion : longtemps rien, puis tout se soulève.",q:"Apprenez l'eau, et l'eau, ça s'apprend.",s:"Ch. 9"},
+ {id:"karma",t:"Purification et karma",p:"L'eau, accueillie avec conscience, aiderait à se décharger de son karma : les fatalités fondent, les synchronicités et les intuitions ouvrent le chemin.",q:"Cette eau a la possibilité de vous purifier, de vous laver.",s:"Ch. 7"},
+ {id:"lumiere",t:"Cellules et lumière",p:"Les cellules communiquent entre elles à travers l'eau, qui se structure. Une eau cellulaire claire et libre de charges favorise cette information. « Nous ne sommes que lumière. »",q:"Il faut que votre eau cellulaire soit claire, pure, libre.",s:"Ch. 8"},
+ {id:"matiere",t:"La matière, une illusion informationnelle",p:"Plus on la décompose, plus la matière devient évanescente. L'eau capte nos sensations, les champs morphogénétiques et l'information de forme, reçue ensuite dans l'ADN.",q:"La matière est une hallucination informationnelle.",s:"Ch. 10"},
+ {id:"croix",t:"La croix et les cinq éléments",p:"Terre, ciel, eau, feu, et l'homme comme cinquième élément : l'esprit. Nous devons traduire notre spiritualité dans notre incarnation, sinon la recommencer ailleurs.",q:"Nous sommes le cinquième élément.",s:"Ch. 11"},
+ {id:"goutte",t:"La goutte d'eau et le Créateur",p:"Rien ne naît sans une goutte d'eau : elle est le reflet de l'incarnation et du pouvoir du Créateur. L'eau peut capter la moindre parcelle de la création.",q:"Rien ne peut naître sans une goutte d'eau.",s:"Ch. 12"},
+ {id:"emoto",t:"Masaru Emoto et la pensée",p:"L'eau enregistre pensées, formes, sons et musique, et traduit la beauté ou la violence selon les vibrations reçues. L'auteur y voit la preuve que notre eau intérieure retransmet ce que nous pensons.",q:"Cette eau retransmet fidèlement ce que nous pensons.",s:"Ch. 13"},
+ {id:"mort",t:"La mort, spirale de l'évolution",p:"À la fin de l'expérience, les cellules relâcheraient l'information d'une vie vers un autre plan. L'évolution est une spirale qui repasse sur le même point, mais plus haut.",q:"La mort n'est rien du tout.",s:"Ch. 10"},
+ {id:"danger",t:"Une eau confisquée et menacée",p:"Sur 1,4 milliard de km³, l'eau utilisée par la vie ne tiendrait pas dans un dé à coudre si la Terre entière tenait dans un mètre cube. Elle se dégrade plus vite qu'elle ne se régénère.",q:"Nous aurons l'eau que nous méritons.",s:"Ch. 4"},
+];
+const EXPS=[
+ {y:"1988",t:"Benveniste, Nature",
+  body:`<p><b>Publication :</b> Davenas, Beauvais, Amara, Benveniste et coll., « Human basophil degranulation triggered by very dilute antiserum against IgE », <i>Nature</i> 333, 816–818, 30 juin 1988.</p>
+  <h3 style="font-size:1.3rem">Protocole</h3>
+  <ul><li>Des basophiles humains, globules blancs portant des anticorps IgE, libèrent de l'histamine et changent d'aspect au contact d'anti-IgE.</li>
+  <li>L'équipe dilue l'anti-IgE de 10<sup>2</sup> à 10<sup>120</sup>, avec agitation à chaque étape.</li>
+  <li>Résultat rapporté : des pics successifs de dégranulation (40 à 60 % des basophiles) sur toute la gamme, malgré l'absence calculée de molécule d'anti-IgE aux fortes dilutions.</li></ul>
+  <div class="caveat"><b>Controverse.</b> <i>Nature</i> a publié l'article sous réserve d'une vérification indépendante. Une équipe conduite par le rédacteur John Maddox, avec l'illusionniste James Randi et l'enquêteur Walter Stewart, n'a pas confirmé les résultats. Benveniste a refusé de se rétracter et contesté le protocole de l'enquête. En 1993, Hirst et coll. (<i>Nature</i> 366, 525) n'ont pas pu reproduire l'effet.</div>`},
+ {y:"1997–2004",t:"Biologie numérique",
+  body:`<p>Benveniste poursuit avec la « biologie numérique » : il affirme que l'activité biologique d'une molécule peut être enregistrée sous forme de signal électromagnétique, puis transmise à de l'eau, y compris par fil téléphonique ou Internet.</p>
+  <ul><li>Un résumé de congrès décrit le « transfert transatlantique d'un signal d'antigène numérisé par liaison téléphonique » (<i>J. Allergy Clin. Immunol.</i>, vol. 99).</li>
+  <li>En 2004, un article de <i>Inflammation Research</i> conclut à l'existence d'un effet. Benveniste meurt cette même année.</li>
+  <li>Il a résumé sa position dans <i>Ma vérité sur la « mémoire de l'eau »</i> (2005).</li></ul>
+  <div class="caveat"><b>Réception.</b> Ces travaux n'ont pas été adoptés par la communauté scientifique et restent considérés comme non reproduits.</div>`},
+ {y:"2009",t:"Montagnier, signaux de l'ADN",
+  body:`<p><b>Publication :</b> Montagnier, Aïssa, Ferris et coll., « Electromagnetic signals are produced by aqueous nanostructures derived from bacterial DNA sequences », <i>Interdisciplinary Sciences: Computational Life Sciences</i> 1(2), 81–90, 2009.</p>
+  <ul><li>Des séquences d'ADN de bactéries pathogènes, en solution aqueuse fortement diluée, induiraient des ondes électromagnétiques de très basse fréquence.</li>
+  <li>Le phénomène est décrit comme une résonance déclenchée par le bruit électromagnétique ambiant, associé à des nanostructures dans l'eau.</li>
+  <li>Les signaux sont captés par un solénoïde qui les convertit en courant électrique.</li>
+  <li>Application envisagée par les auteurs : détecter des infections bactériennes chroniques.</li></ul>
+  <div class="caveat"><b>Réception.</b> Des commentateurs ont relevé le délai très court entre soumission et publication. D'après les sources consultées, aucune réplication indépendante n'a été publiée. Montagnier se disait proche des thèses de Benveniste.</div>`},
+ {y:"2015",t:"Montagnier, transduction de l'ADN",
+  body:`<p><b>Publication :</b> Montagnier, Del Giudice, Aïssa, Lavallee et coll., « Transduction of DNA information through water and electromagnetic waves » (arXiv:1501.01620, 2015).</p>
+  <ul><li>Des dilutions aqueuses d'ADN bactérien ou viral émettent des signaux électromagnétiques de basse fréquence.</li>
+  <li>Ces signaux seraient enregistrés, puis « transmis » à une eau pure placée dans un champ.</li>
+  <li>Selon les auteurs, l'ADN d'origine peut alors être retrouvé par amplification PCR classique, sans qu'aucune molécule de départ ne soit présente.</li></ul>
+  <div class="caveat"><b>Réception.</b> Cette « téléportation de l'ADN » n'a pas de mécanisme physique connu et n'a pas été confirmée par des équipes indépendantes d'après les sources consultées. Elle reste très controversée.</div>`}
+];
+const BOOKS=[
+ {c:"collin",t:"L'eau, le miracle oublié",a:"Jacques Collin · 1990",d:"Tous les aspects de l'eau : sacrée pour l'émergence de la vie, élément de régénérescence physique, mentale et spirituelle."},
+ {c:"collin",t:"L'insoutenable vérité de l'eau",a:"Jacques Collin · Éd. Tredaniel (1997, 5e éd. 2025)",d:"La mémoire de l'eau, l'eau idéale dont l'organisme a besoin, les travaux de Jacques Benveniste."},
+ {c:"collin",t:"L'eau-delà de l'eau (De l'autre côté du miroir de l'eau)",a:"Jacques Collin · Éd. Tredaniel",d:"Suite de la quête : l'intelligence du corps et de la vie, le bonheur, la joie et l'amour comme fréquences."},
+ {c:"autres",t:"Ma vérité sur la « mémoire de l'eau »",a:"Jacques Benveniste · 2005",d:"Le récit de l'immunologiste de l'Inserm sur l'affaire et ses recherches."},
+ {c:"autres",t:"Les mystères de la mémoire de l'eau",a:"Michel de Pracontal · 1990",d:"Enquête de journaliste sur la controverse, plutôt favorable à l'effet des hautes dilutions."},
+ {c:"autres",t:"Messages cachés de l'eau (Messages from Water)",a:"Masaru Emoto",d:"Photographies de cristaux d'eau congelée, présentés comme réagissant aux mots et à la musique. Travaux non validés scientifiquement."},
+ {c:"autres",t:"Living Water",a:"Olof Alexandersson (sur Viktor Schauberger)",d:"L'œuvre de Viktor Schauberger sur les tourbillons et la vitalité de l'eau."},
+ {c:"autres",t:"The Fourth Phase of Water",a:"Gerald H. Pollack · 2013",d:"Une « quatrième phase » de l'eau, dite zone d'exclusion, proposée par un professeur de bio-ingénierie."},
+ {c:"autres",t:"H2O: A Biography of Water",a:"Philip Ball · 1999",d:"Regard scientifique et culturel sur l'eau, utile pour une lecture critique de la « mémoire »."}
+];
+const QUOTES=[
+ {g:"mono",w:"Judaïsme · Genèse 1:2",p:"« L'esprit de Dieu se mouvait au-dessus des eaux. »",r:"Traduction Louis Segond. L'eau précède la création ordonnée."},
+ {g:"mono",w:"Judaïsme · Ésaïe 12:3",p:"« Vous puiserez de l'eau avec joie aux sources du salut. »",r:"Traduction Louis Segond. L'eau comme image du salut."},
+ {g:"mono",w:"Judaïsme · Genèse 6 à 8",p:"Le déluge : les eaux purifient la terre et ouvrent une humanité nouvelle.",r:"Résumé. Rite voisin de la purification dans le mikvé."},
+ {g:"mono",w:"Christianisme · Jean 3:5",p:"Pour entrer dans le royaume de Dieu, il faut naître d'eau et d'Esprit.",r:"Résumé de l'entretien de Jésus avec Nicodème. Fondement du baptême."},
+ {g:"mono",w:"Christianisme · Jean 4:14",p:"L'eau que donnera Jésus deviendra en celui qui la boit une source jaillissant pour la vie éternelle.",r:"Résumé. Rencontre avec la Samaritaine au puits."},
+ {g:"mono",w:"Islam · Coran 21:30",p:"Toute chose vivante a été créée à partir de l'eau.",r:"Résumé du verset. Voir aussi 24:45 et 25:54 sur l'eau et la création."},
+ {g:"mono",w:"Islam · Ablutions (wudû')",p:"La prière est précédée d'ablutions : l'eau prépare le corps et le cœur.",r:"Pratique rituelle quotidienne des musulmans."},
+ {g:"anc",w:"Égypte ancienne · Noun",p:"Avant toute chose, il y avait Noun, l'océan primordial, d'où le soleil surgit.",r:"Cosmogonie héliopolitaine. Les eaux précèdent le monde."},
+ {g:"anc",w:"Mésopotamie · Enuma Elish",p:"Apsû, l'eau douce, et Tiamat, l'eau salée, se mêlent avant la naissance des dieux.",r:"Poème babylonien de la création."},
+ {g:"anc",w:"Inde védique · Rig Véda 10.9",p:"Hymne aux Eaux (Apah) : elles sont mères, guérisseuses et purificatrices.",r:"Résumé. Le Gange reste le fleuve sacré de l'hindouisme."},
+ {g:"anc",w:"Grèce · Thalès de Milet",p:"Pour Thalès (VIe s. av. J.-C.), l'eau est le principe de toutes choses.",r:"Rapporté par Aristote, Métaphysique A, 3."},
+ {g:"anc",w:"Chine · Lao Tseu, Tao Te King, ch. 8",p:"Le bien suprême est comme l'eau : elle sert tous les êtres sans lutter.",r:"Résumé du chapitre 8. L'eau comme modèle de souplesse."},
+ {g:"anc",w:"Perse ancienne · Anahita",p:"Anahita est la déesse des eaux, fécondité et purification.",r:"Avesta, Yasht 5."},
+ {g:"anc",w:"Celtes et Gaulois · sources sacrées",p:"Les sources guérisseuses sont dédiées à des divinités, comme Sulis à Bath ou Sequana à la source de la Seine.",r:"Sanctuaires de sources de l'Antiquité."},
+ {g:"anc",w:"Japon · Shinto, misogi",p:"Le misogi purifie l'être par l'eau d'une cascade ou d'une rivière.",r:"Rite de purification shintoïste."},
+ {g:"anc",w:"Mayas · cénotes",p:"Les cénotes sont des portes vers le monde souterrain et des lieux d'offrandes à Chaac, dieu de la pluie.",r:"Cénote sacré de Chichén Itzá."},
+ {g:"anc",w:"Lakota · Mni wiconi",p:"« Mni wiconi » : l'eau est la vie.",r:"Expression lakota, reprise lors des mobilisations pour l'eau."}
+];
+
+
+const $=s=>document.querySelector(s);
+const PAGES=[
+ {id:"accueil",t:"Accueil",c:"#3fc1d3",art:"drop",d:""},
+ {id:"esoterisme",t:"L'eau ésotérique",c:"#7fd6ee",art:"crystal",d:"Mémoire, conscience, karma, matière et lumière : les thèmes de Jacques Collin."},
+ {id:"protocoles",t:"Protocoles",c:"#6fb6ff",art:"dilution",d:"Benveniste (1988) et Montagnier (2009 à 2015), avec leurs critiques."},
+ {id:"videos",t:"Vidéos",c:"#5fe0c8",art:"play",d:"Conférences et entretiens de Jacques Collin, travaux de Luc Montagnier."},
+ {id:"livres",t:"Livres",c:"#8fa9ff",art:"books",d:"Jacques Collin et d'autres auteurs qui ont écrit sur l'eau."},
+ {id:"religions",t:"Eau et religions",c:"#ecd18a",art:"sacred",d:"Monothéismes et religions anciennes : l'eau au cœur du sacré."},
+ {id:"conference",t:"La conférence",c:"#52c7e8",art:"ripples",d:"Le texte complet de « L'eau, le miroir de notre âme », en 14 chapitres."},
+ {id:"galerie",t:"Galerie",c:"#9be7f2",art:"molecules",d:"Illustrations du site et banques de photographies libres."}
+];
+/* ---- illustrations SVG originales ---- */
+let uid=0;
+function art(kind,seed){
+ const i=++uid,H=(a,b)=>`<defs><linearGradient id="g${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><radialGradient id="r${i}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#eafcff" stop-opacity=".95"/><stop offset=".5" stop-color="#3fc1d3" stop-opacity=".5"/><stop offset="1" stop-color="#07395c" stop-opacity="0"/></radialGradient></defs><rect width="400" height="240" fill="url(#g${i})"/>`;
+ const W=(y,a,c)=>{let d=`M0 ${y}`;for(let x=0;x<=400;x+=20)d+=` Q${x+10} ${y+(x/20%2?-a:a)} ${x+20} ${y}`;return `<path d="${d} V240 H0Z" fill="${c}"/>`};
+ let s=`<svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration de ${kind}">`;
+ if(kind==="drop"){s+=H("#06304f","#0b6d99");for(let k=0;k<5;k++)s+=`<ellipse cx="200" cy="170" rx="${22+k*34}" ry="${5+k*9}" fill="none" stroke="#bff0f8" stroke-opacity="${.7-k*.13}" stroke-width="1.6"/>`;s+=`<path d="M200 38C200 38 168 90 168 120a32 32 0 0064 0C232 90 200 38 200 38z" fill="url(#r${i})"/><path d="M186 118a14 14 0 0014 14" stroke="#fff" stroke-opacity=".8" stroke-width="3" fill="none" stroke-linecap="round"/>`}
+ else if(kind==="crystal"){s+=H("#031a2e","#0a4a73");const br=(len)=>{let g=`<line x1="0" y1="0" x2="0" y2="-${len}"/>`;for(let t=.3;t<1;t+=.22){const l=len*(.5-t*.3);g+=`<line x1="0" y1="-${len*t}" x2="${l}" y2="-${len*t+l}"/><line x1="0" y1="-${len*t}" x2="-${l}" y2="-${len*t+l}"/>`}return g};
+  const flake=(x,y,sz,o)=>{let g="";for(let a=0;a<360;a+=60)g+=`<g transform="rotate(${a})">${br(sz)}</g>`;return `<g transform="translate(${x} ${y})" stroke="#d3f6ff" stroke-width="1.5" stroke-linecap="round" opacity="${o}">${g}</g>`};
+  s+=`<circle cx="200" cy="120" r="110" fill="url(#r${i})" opacity=".5"/>`+flake(200,120,78,1)+flake(70,60,30,.7)+flake(335,185,34,.7)+flake(340,45,18,.5)+flake(55,195,20,.5)}
+ else if(kind==="dilution"){s+=H("#04223a","#0a4670");for(let k=0;k<6;k++){const x=40+k*60,o=1-k*.17;s+=`<rect x="${x}" y="70" width="34" height="110" rx="14" fill="#9fe6f2" fill-opacity="${.12+.1*(5-k)/5}" stroke="#bff0f8" stroke-opacity=".7"/><rect x="${x+3}" y="${105-k*0}" width="28" height="72" rx="11" fill="#3fc1d3" fill-opacity="${.5*o+.1}"/>`;for(let d=0;d<Math.max(0,6-k)*3;d++)s+=`<circle cx="${x+8+(d*7)%18}" cy="${115+(d*13)%52}" r="2.2" fill="#fff" opacity=".8"/>`}
+  s+=`<text x="40" y="215" fill="#ecd18a" font-family="Georgia,serif" font-size="15">10⁻¹ → 10⁻⁶ … 10⁻¹²⁰</text>`}
+ else if(kind==="play"){s+=H("#031a2e","#07507c");for(let k=0;k<4;k++)s+=`<circle cx="200" cy="120" r="${40+k*30}" fill="none" stroke="#7fd6ee" stroke-opacity="${.5-k*.1}" stroke-width="1.5"/>`;s+=`<circle cx="200" cy="120" r="40" fill="url(#r${i})"/><path d="M188 98L226 120L188 142Z" fill="#fff"/>`}
+ else if(kind==="books"){s+=H("#05294a","#0a4670");const cols=["#1380a8","#3fc1d3","#07507c","#8fa9ff","#2a9bbd","#0e6a93","#5fb8d8"];let x=90;cols.forEach((c,k)=>{const h=120+((k*37)%50),w=28+((k*13)%12);s+=`<rect x="${x}" y="${200-h}" width="${w}" height="${h}" rx="3" fill="${c}"/><rect x="${x+4}" y="${215-h}" width="${w-8}" height="3" fill="#ecd18a" opacity=".8"/><circle cx="${x+w/2}" cy="${200-h/2}" r="6" fill="none" stroke="#eafcff" stroke-opacity=".6"/>`;x+=w+4});s+=`<rect x="70" y="200" width="270" height="6" fill="#031a2e"/>`}
+ else if(kind==="sacred"){s+=H("#0a2a4a","#1a5d86");s+=`<circle cx="200" cy="96" r="44" fill="#ecd18a" opacity=".9"/><circle cx="200" cy="96" r="70" fill="#ecd18a" opacity=".16"/><rect y="140" width="400" height="100" fill="#07395c"/>`;for(let k=0;k<9;k++)s+=`<rect x="${200-40+k*4-k*0}" y="${146+k*9}" width="${80-k*6}" height="3" rx="1.5" fill="#ecd18a" opacity="${.6-k*.06}"/>`;s+=`<path d="M0 140H400" stroke="#bff0f8" stroke-opacity=".5"/>`;for(let k=0;k<5;k++){const a=-90+k*45-90;}}
+ else if(kind==="ripples"){s+=H("#06304f","#0b6d99");for(let k=0;k<9;k++)s+=`<ellipse cx="200" cy="130" rx="${20+k*26}" ry="${6+k*7}" fill="none" stroke="#d3f6ff" stroke-opacity="${.6-k*.06}" stroke-width="1.5"/>`;s+=W(190,6,"rgba(7,57,92,.55)")}
+ else if(kind==="molecules"){s+=H("#031a2e","#07507c");const pts=[];for(let r=0;r<5;r++)for(let c=0;c<8;c++)pts.push([40+c*48+(r%2)*24,30+r*42]);pts.forEach((p,k)=>{const q=pts[k+1];if(q&&Math.abs(q[1]-p[1])<1)s+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#7fd6ee" stroke-opacity=".5"/>`;const n=pts[k+8];if(n)s+=`<line x1="${p[0]}" y1="${p[1]}" x2="${n[0]}" y2="${n[1]}" stroke="#7fd6ee" stroke-opacity=".35"/>`});pts.forEach(p=>{s+=`<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="#3fc1d3"/><circle cx="${p[0]-9}" cy="${p[1]+9}" r="4.5" fill="#eafcff"/><circle cx="${p[0]+9}" cy="${p[1]+9}" r="4.5" fill="#eafcff"/>`})}
+ else if(kind==="waves"){s+=H("#06304f","#0b6d99")+W(110,10,"rgba(63,193,211,.35)")+W(150,12,"rgba(19,128,168,.55)")+W(190,9,"rgba(7,57,92,.8)")}
+ else if(kind==="light"){s+=H("#031a2e","#0a4a73");for(let k=0;k<9;k++)s+=`<path d="M${40+k*40} 0L${120+k*30} 240" stroke="#7fd6ee" stroke-opacity=".12" stroke-width="${6+k%3*4}"/>`;s+=`<circle cx="320" cy="50" r="70" fill="url(#r${i})"/>`+W(170,8,"rgba(19,128,168,.5)")}
+ else if(kind==="cell"){s+=H("#05294a","#0b5f8c");for(let k=0;k<7;k++){const x=50+(k*53)%330,y=40+(k*71)%160;s+=`<circle cx="${x}" cy="${y}" r="${24+k%3*9}" fill="#3fc1d3" fill-opacity=".18" stroke="#bff0f8" stroke-opacity=".6"/><circle cx="${x}" cy="${y}" r="${8+k%2*3}" fill="#ecd18a" fill-opacity=".7"/>`}}
+ else s+=H("#06304f","#0b6d99");
+ return s+"</svg>";
+}
+document.querySelectorAll("[data-art]").forEach(e=>e.innerHTML=art(e.dataset.art));
+
+/* ---- nav + routeur ---- */
+const nav=$("#navlist");
+nav.innerHTML=PAGES.map(p=>`<li><a href="#${p.id}" data-id="${p.id}">${p.t}</a></li>`).join("");
+$("#tiles").innerHTML=PAGES.slice(1).map((p,k)=>`<a class="tile" href="#${p.id}" style="--c:${p.c}"><div class="pic"><span class="n">${k+1}</span>${art(p.art)}</div><div class="bd"><b>${p.t}</b><span class="d">${p.d}</span><span class="go">Ouvrir la page →</span></div></a>`).join("");
+const sb=(p,k)=>`<a class="sb" href="#${p.id}" style="--c:${p.c}"><span class="im">${art(p.art)}</span><span><b><i>${k+1}</i>${p.t}</b><span class="d">${p.d}</span></span></a>`;
+$("#sideL").innerHTML=PAGES.slice(1,5).map((p,k)=>sb(p,k)).join("");
+$("#sideR").innerHTML=PAGES.slice(5).map((p,k)=>sb(p,k+4)).join("");
+function route(){
+ let id=location.hash.slice(1);
+ if(id==="sommaire")id="accueil";
+ if(!PAGES.some(p=>p.id===id))id="accueil";
+ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.dataset.page===id));
+ nav.querySelectorAll("a").forEach(a=>a.classList.toggle("on",a.dataset.id===id));
+ const k=PAGES.findIndex(p=>p.id===id),pv=k>0?PAGES[k-1]:null,nx=k<PAGES.length-1?PAGES[k+1]:null;
+ document.documentElement.style.setProperty("--acc",PAGES[k].c);
+ $("#pager").innerHTML=id==="accueil"?"":`${pv?`<a href="#${pv.id}"><small>← Page précédente</small><b>${pv.t}</b></a>`:"<span></span>"}${nx?`<a class="r" href="#${nx.id}"><small>Page suivante →</small><b>${nx.t}</b></a>`:`<a class="r" href="#accueil"><small>Retour</small><b>Sommaire</b></a>`}`;
+ document.title=(id==="accueil"?"":PAGES[k].t+" · ")+"La Mémoire de l'Eau";
+ $("#menu").classList.remove("open");$("#burger").setAttribute("aria-expanded","false");
+ if(location.hash!=="#sommaire")scrollTo({top:0,behavior:"instant"});
+}
+addEventListener("hashchange",route);
+$("#burger").addEventListener("click",()=>{const o=$("#menu").classList.toggle("open");$("#burger").setAttribute("aria-expanded",o)});
+
+/* ---- contenus ---- */
+const THEME_ART=["cell","light","waves","drop","crystal","light","molecules","crystal","drop","crystal","waves","ripples"];
+function themes(){
+ const bar=$("#themes"),grid=$("#themeGrid");
+ bar.innerHTML='<button class="chip" aria-pressed="true" data-id="all">Tous</button>'+THEMES.map(t=>`<button class="chip" aria-pressed="false" data-id="${t.id}">${t.t}</button>`).join("");
+ const draw=id=>{grid.innerHTML=THEMES.map((t,k)=>[t,k]).filter(([t])=>id==="all"||t.id===id).map(([t,k])=>`<article class="panel tcard"><div class="ph">${art(THEME_ART[k%THEME_ART.length])}</div><div class="bd"><span class="tag">${t.s}</span><h3>${t.t}</h3><p>${t.p}</p><blockquote>« ${t.q} »<span class="src">Jacques Collin, conférence « L'eau, le miroir de notre âme »</span></blockquote></div></article>`).join("")};
+ bar.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;bar.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw(b.dataset.id)});draw("all");
+}
+function exps(){
+ const l=$("#tlList"),d=$("#tlDetail");
+ l.innerHTML=EXPS.map((e,i)=>`<button class="tl-btn" role="tab" aria-selected="${i===0}" data-i="${i}"><b>${e.y}</b>${e.t}</button>`).join("");
+ const show=i=>{const e=EXPS[i];d.innerHTML=`<h3>${e.t} <span style="color:var(--gold)">· ${e.y}</span></h3>${e.body}`;l.querySelectorAll("button").forEach((b,k)=>b.setAttribute("aria-selected",k===i))};
+ l.addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(+b.dataset.i)});show(0);
+}
+function dilution(){
+ const r=$("#dil"),N=6.022e20;
+ const up=()=>{const n=+r.value;$("#dilN").textContent=n;const m=N*Math.pow(10,-n);
+  const ex=Math.floor(Math.log10(m)),mt=(m/Math.pow(10,ex)).toFixed(1);$("#mol").textContent=m>=1?mt+" × 10^"+ex:"moins de 1 ("+mt+" × 10^"+ex+")";
+  $("#molBar").style.width=Math.max(2,Math.min(100,(Math.log10(Math.max(m,1))/20.8)*100))+"%";
+  $("#verdict").textContent=m>=1000?"Solution mesurable":m>=1?"Quelques molécules":"Plus aucune molécule d'origine"};
+ r.addEventListener("input",up);up();
+}
+const VC=[
+ ["G1mr7MIENvU","Conférence","L'eau, le miroir de notre âme","La conférence transcrite sur la page « La conférence ».","drop"],
+ ["eK_GUZzefKw","Conférence","Le Pouvoir de l'Eau","Remise en question de la science actuelle et pouvoir de l'eau.","waves"],
+ ["yhaDmyyzsT4","Conférence · 2020","L'eau, fluide précieux et méconnu","Samadhi Project, Genève.","light"],
+ ["Am3jl4Dd3M0","Émission en 6 parties","L'Eau-delà de l'eau, 1ère partie","Émission enregistrée le 16 décembre 2011.","ripples"],
+ ["lbq4BLeb2NA","Entretien","L'eau delà de l'eau","Interview sur la dimension physique et métaphysique de l'eau.","crystal"],
+ ["c9J106X7jF4","Entretien · Rezozen","À propos de l'eau","La fonction de l'eau dans notre corps.","cell"],
+ ["jqC6YqwUQAU","Entretien","L'insoutenable vérité et mensonges de l'eau","Le fonctionnement de notre eau cellulaire.","molecules"]
+];
+function videos(){
+ const card=(u,k,t,m,a)=>`<a class="link-card" href="${u}" target="_blank" rel="noopener"><div class="ph">${art(a)}</div><div class="bd"><span class="play">${k}</span><b>${t}</b><span class="m">${m}</span></div></a>`;
+ $("#vidCollin").innerHTML=VC.map(v=>card("https://www.youtube.com/watch?v="+v[0],v[1]+" · lire ici",v[2],v[3],v[4]).replace("<a ",`<a data-yt="${v[0]}" `)).join("")+card("https://www.youtube.com/playlist?list=PL2uQ-SxSqyOe4KrTa9f7iJc0iyxx6V_Zd","Liste de lecture","Jacques Collin, 10 vidéos","Conférences et extraits réunis dans une playlist.","play");
+ $("#vidMont").innerHTML=card("https://www.youtube.com/results?search_query=Luc+Montagnier+m%C3%A9moire+de+l%27eau","Recherche YouTube","Luc Montagnier : mémoire de l'eau","Interviews et conférences. Choisissez la vidéo qui vous convient.","dilution")+card("https://vimeo.com/222406655","Documentaire · Vimeo","On a retrouvé la mémoire de l'eau","Luc Montagnier reprend les recherches de Jacques Benveniste.","molecules")+card("https://sms.cam.ac.uk/media/871684","Archive · Cambridge","Jacques Benveniste au Cavendish","Colloque du 10 mars 1999.","light");
+}
+document.addEventListener("click",e=>{const a=e.target.closest("a[data-yt]");if(a){e.preventDefault();$("#mframe").src="https://www.youtube-nocookie.com/embed/"+a.dataset.yt+"?autoplay=1";$("#modal").classList.add("open")}
+ if(e.target.id==="mclose"||e.target.id==="modal"){$("#mframe").src="";$("#modal").classList.remove("open")}});
+function books(){
+ const g=$("#bookGrid"),bar=$("#bookFilter"),cols=[["#1380a8","#07395c"],["#3fc1d3","#0a4670"],["#8fa9ff","#2a3f8f"],["#5fe0c8","#0e6a93"]];
+ const draw=f=>g.innerHTML=BOOKS.filter(b=>f==="all"||b.c===f).map((b,k)=>{const c=cols[k%4];return `<article class="book"><div class="spine" style="background:linear-gradient(160deg,${c[0]},${c[1]})"><svg viewBox="0 0 78 116"><circle cx="39" cy="74" r="8" fill="none" stroke="#eafcff" stroke-opacity=".8"/><circle cx="39" cy="74" r="16" fill="none" stroke="#eafcff" stroke-opacity=".5"/><circle cx="39" cy="74" r="25" fill="none" stroke="#eafcff" stroke-opacity=".3"/><rect x="12" y="16" width="54" height="3" fill="#ecd18a"/></svg></div><div><b>${b.t}</b><span class="by">${b.a}</span><p>${b.d}</p></div></article>`}).join("");
+ bar.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;bar.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw(b.dataset.f)});draw("all");
+}
+function quotes(){
+ const g=$("#qGrid"),bar=$("#qFilter");
+ const draw=f=>g.innerHTML=QUOTES.filter(q=>f==="all"||q.g===f).map(q=>`<article class="q" style="border-top-color:${q.g==="mono"?"#ecd18a":"#3fc1d3"}"><div class="who">${q.w}</div><p>${q.p}</p><div class="ref">${q.r}</div></article>`).join("");
+ bar.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;bar.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw(b.dataset.f)});draw("all");
+}
+function chapters(){
+ const c=$("#chapters");
+ c.innerHTML=CHAPTERS.map((ch,i)=>`<details class="chap" ${i===0?"open":""}><summary>${ch[0]}</summary><div class="txt">${ch[1].map(p=>`<p>${p}</p>`).join("")}</div></details>`).join("");
+ const orig=CHAPTERS.map(ch=>ch[1]);
+ $("#tsearch").addEventListener("input",e=>{
+  const q=e.target.value.trim().toLowerCase();
+  c.querySelectorAll("details").forEach((d,i)=>{
+   let hit=false;
+   d.querySelector(".txt").innerHTML=orig[i].map(p=>{
+     if(!q||p.toLowerCase().indexOf(q)<0)return `<p>${p}</p>`;hit=true;
+     const re=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi");return `<p>${p.replace(re,m=>`<mark>${m}</mark>`)}</p>`}).join("");
+   d.open=q?hit:(i===0);d.style.display=(!q||hit)?"":"none";
+  });
+ });
+}
+function gallery(){
+ const G=[["drop","La goutte et ses ondes","Le cycle de la goutte qui tombe dans l'eau."],["crystal","Cristal d'eau gelée","Inspiré des cristaux photographiés par Masaru Emoto."],["molecules","Réseau de molécules H₂O","Schéma de molécules d'eau liées entre elles."],["dilution","Dilutions successives","Tubes à essai, de la solution concentrée à la dilution extrême."],["sacred","Lever de soleil sur l'eau","Symbole de l'eau sacrée."],["cell","Cellules dans l'eau","Illustration de l'eau cellulaire."],["light","Lumière sous la surface","Faisceaux de lumière dans l'eau."],["waves","Vagues","Nappes d'eau superposées."]];
+ $("#gallery").innerHTML=G.map(g=>`<figure class="fig"><div class="im">${art(g[0])}</div><figcaption><b>${g[1]}</b>${g[2]}<span class="cr">Source : création originale pour ce site (illustration vectorielle). Libre d'utilisation dans ce site.</span></figcaption></figure>`).join("");
+}
+themes();exps();dilution();videos();books();quotes();chapters();gallery();route();
+/* ---- animation : les lettres du titre fondent en gouttes, tombent dans l'océan, puis se reforment ---- */
+(function(){
+ const cv=$("#bg"),cx=cv.getContext("2d"),fv=$("#fg"),fx=fv.getContext("2d");let W,H,dpr;
+ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ function size(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;for(const c of[cv,fv]){c.width=W*dpr;c.height=H*dpr}cx.setTransform(dpr,0,0,dpr,0,0);fx.setTransform(dpr,0,0,dpr,0,0)}
+ size();addEventListener("resize",size);
+ // lettres du titre
+ const h1=document.querySelector('.page[data-page="accueil"] h1'),letters=[];
+ h1.setAttribute("aria-label","La Mémoire de l'Eau");
+ h1.innerHTML=["La Mémoire","de l'Eau"].map(line=>[...line].map(ch=>{
+   if(ch===" ")return " ";
+   const lt=/[A-Za-zÀ-ÿ]/.test(ch);return `<span class="ltr${lt?" mv":""}" aria-hidden="true">${ch}</span>`}).join("")).join("<br>");
+ h1.querySelectorAll(".mv").forEach(e=>letters.push(e));
+ const ev=[],rip=[],bgdrops=[];let nextSpawn=1200,busy=new Set();
+ const ACTIVE=()=>document.querySelector('.page[data-page="accueil"]').classList.contains("active");
+ function spawn(t){
+  if(ev.length>=3)return;
+  const ok=letters.filter(l=>!busy.has(l)).filter(l=>{const r=l.getBoundingClientRect();return r.bottom>40&&r.top<H*.6});
+  if(!ok.length)return;
+  const el=ok[Math.floor(Math.random()*ok.length)];busy.add(el);ev.push({el,t0:t});
+ }
+ function drop(x,y,r,sx,sy,al){
+  fx.save();fx.translate(x,y);fx.scale(sx,sy);
+  const c=r*.35,tip=-r*2;
+  fx.beginPath();fx.moveTo(0,tip);fx.bezierCurveTo(r*.12,-r*1.25,r,-r*.55,r,c);fx.arc(0,c,r,0,Math.PI);fx.bezierCurveTo(-r,-r*.55,-r*.12,-r*1.25,0,tip);fx.closePath();
+  const g=fx.createLinearGradient(-r,0,r,c+r);g.addColorStop(0,`rgba(240,252,255,${.95*al})`);g.addColorStop(.45,`rgba(110,210,230,${.8*al})`);g.addColorStop(1,`rgba(14,110,150,${.75*al})`);
+  fx.fillStyle=g;fx.fill();fx.lineWidth=Math.max(.8,r*.08);fx.strokeStyle=`rgba(210,246,255,${.7*al})`;fx.stroke();
+  fx.fillStyle=`rgba(255,255,255,${.85*al})`;fx.beginPath();fx.ellipse(-r*.42,c+r*.1,r*.2,r*.38,.35,0,7);fx.fill();
+  fx.fillStyle=`rgba(255,255,255,${.35*al})`;fx.beginPath();fx.ellipse(r*.35,c+r*.55,r*.35,r*.12,-.4,0,7);fx.fill();fx.restore();
+ }
+ const MELT=900,HANG=250,REGROW=1300;
+ function frame(t){
+  const waterY=H*.66;
+  cx.setTransform(dpr,0,0,dpr,0,0);
+  let g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#031a2e");g.addColorStop(.45,"#05355a");g.addColorStop(.7,"#0a5a86");g.addColorStop(1,"#0b3f66");
+  cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  for(let i=0;i<3;i++){const lx=W*(.2+.3*i)+Math.sin(t/7000+i*2)*W*.06,ly=H*(.25+.18*((i+1)%2))+Math.cos(t/9000+i)*H*.04;
+   const rg=cx.createRadialGradient(lx,ly,0,lx,ly,W*.38);rg.addColorStop(0,"rgba(63,193,211,.13)");rg.addColorStop(1,"rgba(63,193,211,0)");cx.fillStyle=rg;cx.fillRect(0,0,W,H)}
+  const wg=cx.createLinearGradient(0,waterY,0,H);wg.addColorStop(0,"rgba(63,193,211,.22)");wg.addColorStop(1,"rgba(7,57,92,0)");cx.fillStyle=wg;cx.fillRect(0,waterY,W,H-waterY);
+  cx.strokeStyle="rgba(190,235,245,.13)";cx.lineWidth=1;
+  for(let k=0;k<3;k++){cx.beginPath();for(let x=0;x<=W;x+=14){const y=waterY+k*18+Math.sin(x/90+t/2200+k)*2.2;x?cx.lineTo(x,y):cx.moveTo(x,y)}cx.stroke()}
+  fx.clearRect(0,0,W,H);
+  // naissance des événements
+  if(!reduce&&t>nextSpawn){nextSpawn=t+1300+Math.random()*1500;
+   if(ACTIVE())spawn(t);else bgdrops.push({x:W*(.15+Math.random()*.7),t0:t})}
+  // lettres -> gouttes
+  for(let i=ev.length-1;i>=0;i--){
+   const e=ev[i],dt=t-e.t0,r=e.el.getBoundingClientRect();
+   if(e.x===undefined||dt<MELT+HANG){e.x=r.left+r.width/2;e.y=r.top+r.height*.62;e.sz=Math.max(6,r.width*.32)}
+   const x=e.x,y0=e.y,wy=Math.max(waterY,y0+150),dist=wy-y0,fallT=500+dist*1.1;
+   let tf=MELT+HANG; // début de chute
+   if(dt<MELT){const q=dt/MELT,ee=q*q;
+     e.el.style.opacity=1-ee;e.el.style.transform=`translateY(${ee*.12}em) scaleY(${1-ee*.55})`;
+     drop(x,y0+e.sz*.9*(1-q),e.sz*q,1,1,q)}
+   else if(dt<tf){const q=(dt-MELT)/HANG;e.el.style.opacity=0;drop(x,y0+e.sz*.9*(1-q)+q*e.sz*.2,e.sz,1-.1*q,1+.25*q,1)}
+   else if(dt<tf+fallT){const u=(dt-tf)/fallT,yy=y0+dist*u*u;e.el.style.opacity=0;drop(x,yy,e.sz*.9,.85,1+.5*u,1);
+     const rq=(dt-tf-250)/REGROW;if(rq>0){const q=Math.min(1,rq),ee=1-Math.pow(1-q,3);e.el.style.opacity=ee;e.el.style.transform=`translateY(${(1-ee)*-.25}em) scaleY(${.35+.65*ee})`}}
+   else{
+    if(!e.hit){e.hit=true;rip.push({x,y:wy,t0:t})}
+    const rq=(dt-tf-250)/REGROW,q=Math.min(1,Math.max(0,rq)),ee=1-Math.pow(1-q,3);
+    e.el.style.opacity=ee;e.el.style.transform=`translateY(${(1-ee)*-.25}em) scaleY(${.35+.65*ee})`;
+    if(rq>=1){e.el.style.opacity="";e.el.style.transform="";busy.delete(e.el);ev.splice(i,1)}
+   }
+  }
+  // gouttes simples (autres pages)
+  for(let i=bgdrops.length-1;i>=0;i--){const d=bgdrops[i],dist=waterY+30,fallT=1500,u=(t-d.t0)/fallT;
+   if(u>=1){rip.push({x:d.x,y:waterY,t0:t});bgdrops.splice(i,1)}else drop(d.x,-30+dist*u*u,8,.9,1+.4*u,.9)}
+  // ondes : plus marquées
+  if(reduce&&!rip.length)rip.push({x:W/2,y:waterY,t0:t-1400});
+  for(let i=rip.length-1;i>=0;i--){const q=rip[i],D=4200,s=(t-q.t0)/D;if(s>=1){rip.splice(i,1);continue}
+   const R=Math.min(W,1200)*.55;
+   const gl=cx.createRadialGradient(q.x,q.y+4,0,q.x,q.y+4,R*.25*Math.min(1,s*3));gl.addColorStop(0,`rgba(200,245,255,${.28*(1-s)})`);gl.addColorStop(1,"rgba(200,245,255,0)");
+   cx.save();cx.translate(0,q.y+4);cx.scale(1,.17);cx.translate(0,-(q.y+4));cx.fillStyle=gl;cx.beginPath();cx.arc(q.x,q.y+4,R*.25*Math.min(1,s*3),0,7);cx.fill();cx.restore();
+   for(let k=0;k<6;k++){const a=Math.max(0,s-k*.07);if(a<=0)continue;const rr=a*R,al=.62*Math.pow(1-a,1.6);
+    cx.strokeStyle=`rgba(215,247,255,${al})`;cx.lineWidth=Math.max(.8,3-k*.4);cx.beginPath();cx.ellipse(q.x,q.y+4,rr,rr*.17,0,0,7);cx.stroke()}
+   if(s<.3){const u=s/.3;
+    for(let j=0;j<14;j++){const ang=-Math.PI/2+(j-6.5)*.2,v=95+((j*53)%70),px=q.x+Math.cos(ang)*v*u*1.2,py=q.y-(Math.sin(-ang)*v*u-230*u*u*.5);
+     fx.fillStyle=`rgba(225,248,255,${.8*(1-u)})`;fx.beginPath();fx.arc(px,py,2.6*(1-u*.5),0,7);fx.fill()}
+    const jh=Math.sin(u*Math.PI)*95;fx.fillStyle=`rgba(235,250,255,${.75*(1-u*.5)})`;fx.beginPath();fx.ellipse(q.x,q.y-jh*.5,3.6,jh*.5+4,0,0,7);fx.fill();
+    fx.beginPath();fx.arc(q.x,q.y-jh,4.4*(1-u*.4),0,7);fx.fill()}
+  }
+  if(!reduce)requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
+ if(reduce)frame(5000);
+})();
+</script>
+</body>
+</html>
