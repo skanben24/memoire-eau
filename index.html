@@ -546,10 +546,10 @@ function videos(){
 document.addEventListener("click",e=>{const a=e.target.closest("a[data-yt]");if(a){e.preventDefault();$("#mframe").src="https://www.youtube-nocookie.com/embed/"+a.dataset.yt+"?autoplay=1";$("#modal").classList.add("open")}
  if(e.target.id==="mclose"||e.target.id==="modal"){$("#mframe").src="";$("#modal").classList.remove("open")}});
 /* ---- couvertures des livres : photos/livres/1.jpg à 9.jpg (ordre d'affichage : 1 en haut à gauche). Aucune illustration provisoire n'est affichée si la photo existe. ---- */
-const BOOK_BASES=["photos/livres/","photos/livre_","photos/"],BOOK_EXT=["jpg","png","jpeg","webp","JPG","PNG"],bookP={};
+const BOOK_BASES=["livres/livre","photos/livres/livre","photos/livre","livre","livres/Livre","photos/livres/Livre","photos/Livre","Livre","livres/livre_","photos/livres/livre_","livres/","photos/livres/","photos/livre_","photos/","Livres/livre","photos/Livres/livre"],BOOK_EXT=["jpg","png","jpeg","webp","JPG","PNG","JPEG"],bookP={};
 function findBook(n){
  return bookP[n]||(bookP[n]=new Promise(res=>{const list=[];BOOK_BASES.forEach(b=>BOOK_EXT.forEach(e=>list.push(`${b}${n}.${e}`)));let k=0;const im=new Image();
-  const next=()=>{if(k>=list.length){res(null);return}im.src=list[k++]};im.onload=()=>res(im.src);im.onerror=next;next()}));
+  const next=()=>{if(k>=list.length){res(null);return}im.src=list[k++]};im.onload=()=>{if(location.search.includes('debug'))console.info('couverture',n,im.src);res(im.src)};im.onerror=next;next()}));
 }
 BOOKS.forEach((_,i)=>findBook(i+1)); // préchargement dès l'ouverture du site
 function books(){
