@@ -243,6 +243,8 @@ footer a{color:var(--foam)}
 q.cit{quotes:none;color:var(--quote);font-style:italic;background:linear-gradient(transparent 62%,rgba(246,220,160,.14) 62%)}
 .tile b .tn{font-style:normal;color:var(--gold);margin-right:10px;font-size:1.25rem;font-variant-numeric:lining-nums}
 .tile b .tn::after{content:" ·";margin-left:6px;color:var(--ink-soft)}
+.banner .art,.tile .pic{background:linear-gradient(135deg,#052a47,#0a5a86)}
+.pimg{opacity:0;transition:opacity .45s ease}.pimg.on{opacity:1}
 </style>
 </head>
 <body>
@@ -478,12 +480,12 @@ function art(kind,seed){
  else s+=H("#06304f","#0b6d99");
  return s+"</svg>";
 }
-document.querySelectorAll("[data-art]").forEach(e=>e.innerHTML=art(e.dataset.art));
+
 
 /* ---- nav + routeur ---- */
 const nav=$("#navlist");
 nav.innerHTML=PAGES.map(p=>`<li><a href="#${p.id}" data-id="${p.id}">${p.t}</a></li>`).join("");
-$("#tiles").innerHTML=PAGES.slice(1).map((p,k)=>`<a class="tile" href="#${p.id}" style="--c:${p.c}"><div class="pic">${art(p.art)}</div><div class="bd"><b><i class="tn">${k+1}</i>${p.t}</b><span class="d">${p.d}</span><span class="go">Ouvrir la page →</span></div></a>`).join("");
+$("#tiles").innerHTML=PAGES.slice(1).map((p,k)=>`<a class="tile" href="#${p.id}" style="--c:${p.c}"><div class="pic" data-fb="${p.art}"></div><div class="bd"><b><i class="tn">${k+1}</i>${p.t}</b><span class="d">${p.d}</span><span class="go">Ouvrir la page →</span></div></a>`).join("");
 const sb=(p,k)=>`<a class="sb" href="#${p.id}" style="--c:${p.c}"><b><i>${k+1}</i>${p.t}</b><span class="pop">${p.d}</span></a>`;
 $("#sideL").innerHTML=PAGES.slice(1,5).map((p,k)=>sb(p,k)).join("");
 $("#sideR").innerHTML=PAGES.slice(5).map((p,k)=>sb(p,k+4)).join("");
@@ -572,20 +574,31 @@ function gallery(){
  $("#gallery").innerHTML=G.map(g=>`<figure class="fig"><div class="im">${art(g[0])}</div><figcaption><b>${g[1]}</b>${g[2]}<span class="cr">Source : création originale pour ce site (illustration vectorielle). Libre d'utilisation dans ce site.</span></figcaption></figure>`).join("");
 }
 themes();exps();dilution();videos();books();quotes();chapters();gallery();route();
-/* ---- photos : dossier photos/ du dépôt (1_1 à 1_7 = pages 1 à 7). Les crédits se renseignent ici. ---- */
+/* ---- photos : dossier photos/ (1_1 à 1_7 = pages 1 à 7). Chargées avant affichage, illustration seulement si la photo manque. ---- */
 const CREDITS={1:"",2:"",3:"",4:"",5:"",6:"",7:""}; // ex. 1:"Photo : Auteur, licence CC BY-SA, source Wikimedia Commons"
 (function(){
- const EXT=["jpg","jpeg","png","webp","JPG","JPEG","PNG","WEBP"];
- function put(box,n,withCredit){
-  if(!box)return;const im=document.createElement("img");im.className="pimg";im.alt="";im.loading="lazy";let k=0;
-  im.src=`photos/1_${n}.${EXT[0]}`;
-  im.onerror=()=>{k++;if(k<EXT.length)im.src=`photos/1_${n}.${EXT[k]}`;else im.remove()};
-  im.onload=()=>{if(withCredit&&CREDITS[n]){const c=document.createElement("span");c.className="pcr";c.textContent=CREDITS[n];box.appendChild(c)}};
-  box.appendChild(im);
+ const EXT=["jpg","png","jpeg","webp","JPG","PNG","JPEG","WEBP"];
+ const cache={};
+ function find(n){ // retourne une promesse : url trouvée ou null
+  if(cache[n])return cache[n];
+  return cache[n]=new Promise(res=>{let k=0;const im=new Image();
+   const next=()=>{if(k>=EXT.length){res(null);return}im.src=`photos/1_${n}.${EXT[k++]}`};
+   im.onload=()=>res(im.src);im.onerror=next;next()});
  }
+ function show(box,n,fb,credit){
+  find(n).then(url=>{
+   if(!url){box.innerHTML=art(fb);return}
+   const im=document.createElement("img");im.className="pimg";im.alt="";im.decoding="async";im.src=url;
+   box.appendChild(im);requestAnimationFrame(()=>im.classList.add("on"));
+   if(credit&&CREDITS[n]){const c=document.createElement("span");c.className="pcr";c.textContent=CREDITS[n];box.appendChild(c)}
+  });
+ }
+ [1,2,3,4,5,6,7].forEach(n=>find(n)); // préchargement immédiat
  PAGES.slice(1).forEach((p,k)=>{
-  put(document.querySelector(`.page[data-page="${p.id}"] .banner .art`),k+1,true);
-  put(document.querySelectorAll("#tiles .tile .pic")[k],k+1,false);
+  const ban=document.querySelector(`.page[data-page="${p.id}"] .banner .art`);
+  if(ban)show(ban,k+1,p.art,true);
+  const tile=document.querySelectorAll("#tiles .tile .pic")[k];
+  if(tile)show(tile,k+1,p.art,false);
  });
  const cr=Object.entries(CREDITS).filter(e=>e[1]);
  if(cr.length){const g=document.querySelector('.page[data-page="galerie"] .panel');if(g)g.insertAdjacentHTML("afterend",`<div class="panel" style="margin-top:20px"><h3>Crédits photographiques</h3><ul style="color:var(--ink-soft)">${cr.map(e=>`<li>${PAGES[+e[0]].t} : ${e[1]}</li>`).join("")}</ul></div>`)}
