@@ -186,6 +186,31 @@ footer a{color:var(--foam)}
 .sb span.d{display:block;font-size:.82rem;line-height:1.3;color:var(--ink-soft);margin-top:2px}
 @media(max-width:960px){.hgrid{grid-template-columns:1fr 1fr}.hgrid .center{grid-column:1/-1;order:-1}.hero{padding-top:70px}}
 @media(max-width:560px){.hgrid{grid-template-columns:1fr}}
+.hgrid{grid-template-columns:minmax(200px,1fr) minmax(0,1.7fr) minmax(200px,1fr)}
+.side{gap:6px}
+.side.l{align-items:flex-end;text-align:right}.side.r{align-items:flex-start;text-align:left}
+.sb{position:relative;display:inline-block;padding:9px 6px;border:0;border-radius:0;background:none;gap:0;transition:transform .3s,color .3s}
+.sb:hover{background:none;transform:translateX(-8px)}.side.r .sb:hover{transform:translateX(8px)}
+.sb b{font-size:1.6rem;font-weight:600;color:#fff;text-shadow:0 2px 14px rgba(3,26,46,.95);transition:color .3s,text-shadow .3s,letter-spacing .3s;white-space:nowrap}
+.sb b i{font-size:.9rem;margin:0 8px 0 0;vertical-align:.25em;opacity:.9}
+.side.l .sb b i{margin:0 0 0 0;order:2}
+.sb::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--c),transparent);transform:scaleX(0);transition:transform .35s}
+.sb:hover::after,.sb:focus-visible::after{transform:scaleX(1)}
+.sb:hover b,.sb:focus-visible b{color:var(--c);text-shadow:0 0 22px var(--c);letter-spacing:.02em}
+.sb::before{content:"";position:absolute;top:50%;width:11px;height:15px;margin-top:-9px;background:var(--c);border-radius:50% 50% 50% 50%/62% 62% 38% 38%;clip-path:polygon(50% 0,100% 62%,92% 85%,50% 100%,8% 85%,0 62%);opacity:0;transform:scale(.2);transition:opacity .3s,transform .3s}
+.side.l .sb::before{right:-18px}.side.r .sb::before{left:-18px}
+.sb:hover::before,.sb:focus-visible::before{opacity:1;transform:scale(1)}
+.sb .pop{position:absolute;top:100%;z-index:20;width:250px;margin-top:2px;padding:10px 14px;border-radius:12px;background:rgba(3,26,46,.96);border:1px solid var(--c);color:var(--foam);font-size:.88rem;line-height:1.35;text-align:left;white-space:normal;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .25s,transform .25s}
+.side.l .sb .pop{right:0}.side.r .sb .pop{left:0}
+.sb:hover .pop,.sb:focus-visible .pop{opacity:1;transform:none}
+@media(max-width:960px){.hgrid{grid-template-columns:1fr 1fr}.side.l,.side.r{align-items:flex-start;text-align:left}.sb b{font-size:1.3rem}.side.l .sb b i{order:0;margin-right:8px}
+ .sb .pop{position:static;opacity:1;transform:none;width:auto;padding:0;border:0;background:none;font-size:.82rem;color:var(--ink-soft);margin:0 0 4px}.sb::before{display:none}}
+@media(max-width:560px){.hgrid{grid-template-columns:1fr}}
+.sb:hover,.sb:focus-visible{z-index:30}
+.side.l .sb b i{margin:0 8px 0 0}
+.pimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.pcr{position:absolute;right:8px;bottom:6px;z-index:2;font-size:.68rem;color:#fff;background:rgba(3,26,46,.7);padding:2px 8px;border-radius:99px;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .pic .pimg+.pcr{display:none}
 </style>
 </head>
 <body>
@@ -427,7 +452,7 @@ document.querySelectorAll("[data-art]").forEach(e=>e.innerHTML=art(e.dataset.art
 const nav=$("#navlist");
 nav.innerHTML=PAGES.map(p=>`<li><a href="#${p.id}" data-id="${p.id}">${p.t}</a></li>`).join("");
 $("#tiles").innerHTML=PAGES.slice(1).map((p,k)=>`<a class="tile" href="#${p.id}" style="--c:${p.c}"><div class="pic"><span class="n">${k+1}</span>${art(p.art)}</div><div class="bd"><b>${p.t}</b><span class="d">${p.d}</span><span class="go">Ouvrir la page →</span></div></a>`).join("");
-const sb=(p,k)=>`<a class="sb" href="#${p.id}" style="--c:${p.c}"><span class="im">${art(p.art)}</span><span><b><i>${k+1}</i>${p.t}</b><span class="d">${p.d}</span></span></a>`;
+const sb=(p,k)=>`<a class="sb" href="#${p.id}" style="--c:${p.c}"><b><i>${k+1}</i>${p.t}</b><span class="pop">${p.d}</span></a>`;
 $("#sideL").innerHTML=PAGES.slice(1,5).map((p,k)=>sb(p,k)).join("");
 $("#sideR").innerHTML=PAGES.slice(5).map((p,k)=>sb(p,k+4)).join("");
 function route(){
@@ -514,6 +539,25 @@ function gallery(){
  $("#gallery").innerHTML=G.map(g=>`<figure class="fig"><div class="im">${art(g[0])}</div><figcaption><b>${g[1]}</b>${g[2]}<span class="cr">Source : création originale pour ce site (illustration vectorielle). Libre d'utilisation dans ce site.</span></figcaption></figure>`).join("");
 }
 themes();exps();dilution();videos();books();quotes();chapters();gallery();route();
+/* ---- photos : dossier photos/ du dépôt (1_1 à 1_7 = pages 1 à 7). Les crédits se renseignent ici. ---- */
+const CREDITS={1:"",2:"",3:"",4:"",5:"",6:"",7:""}; // ex. 1:"Photo : Auteur, licence CC BY-SA, source Wikimedia Commons"
+(function(){
+ const EXT=["jpg","jpeg","png","webp","JPG","JPEG","PNG","WEBP"];
+ function put(box,n,withCredit){
+  if(!box)return;const im=document.createElement("img");im.className="pimg";im.alt="";im.loading="lazy";let k=0;
+  im.src=`photos/1_${n}.${EXT[0]}`;
+  im.onerror=()=>{k++;if(k<EXT.length)im.src=`photos/1_${n}.${EXT[k]}`;else im.remove()};
+  im.onload=()=>{if(withCredit&&CREDITS[n]){const c=document.createElement("span");c.className="pcr";c.textContent=CREDITS[n];box.appendChild(c)}};
+  box.appendChild(im);
+ }
+ PAGES.slice(1).forEach((p,k)=>{
+  put(document.querySelector(`.page[data-page="${p.id}"] .banner .art`),k+1,true);
+  put(document.querySelectorAll("#tiles .tile .pic")[k],k+1,false);
+ });
+ const cr=Object.entries(CREDITS).filter(e=>e[1]);
+ if(cr.length){const g=document.querySelector('.page[data-page="galerie"] .panel');if(g)g.insertAdjacentHTML("afterend",`<div class="panel" style="margin-top:20px"><h3>Crédits photographiques</h3><ul style="color:var(--ink-soft)">${cr.map(e=>`<li>${PAGES[+e[0]].t} : ${e[1]}</li>`).join("")}</ul></div>`)}
+})();
+
 /* ---- animation : les lettres du titre fondent en gouttes, tombent dans l'océan, puis se reforment ---- */
 (function(){
  const cv=$("#bg"),cx=cv.getContext("2d"),fv=$("#fg"),fx=fv.getContext("2d");let W,H,dpr;
