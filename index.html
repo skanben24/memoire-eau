@@ -247,6 +247,12 @@ q.cit{quotes:none;color:var(--quote);font-style:italic;background:linear-gradien
 .pimg{opacity:0;transition:opacity .45s ease}.pimg.on{opacity:1}
 .spine{flex:0 0 115px;height:173px;background:linear-gradient(160deg,#0b4a70,#06304f)}
 .spine img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s ease}.spine img.on{opacity:1}
+.aud{display:inline-flex;align-items:center;justify-content:center;gap:7px;margin-left:14px;vertical-align:middle;padding:6px 14px 6px 10px;border-radius:99px;border:1px solid var(--line);background:rgba(82,199,232,.14);color:#eafcff;font:500 .82rem Jost,sans-serif;cursor:pointer;transition:background .2s}
+.aud:hover{background:rgba(82,199,232,.3)}.aud[hidden]{display:none}
+.aud svg{width:16px;height:16px;fill:currentColor}.aud.on{background:rgba(82,199,232,.35)}
+.aud.on .eq{display:inline-flex}.aud .eq{display:none;gap:2px;align-items:flex-end;height:12px}
+.aud .eq i{width:2px;background:#8fe3ff;animation:eq .9s ease-in-out infinite}.aud .eq i:nth-child(2){animation-delay:.2s}.aud .eq i:nth-child(3){animation-delay:.4s}
+@keyframes eq{0%,100%{height:3px}50%{height:12px}}
 </style>
 </head>
 <body>
@@ -365,7 +371,7 @@ q.cit{quotes:none;color:var(--quote);font-style:italic;background:linear-gradien
 
 <div class="pager" id="pager"></div>
 </main>
-<footer data-v="v13">
+<footer data-v="v14-audio">
  <p>Site de présentation, ouvrage de curiosité et de réflexion. Les propos ésotériques engagent leurs auteurs. Les expériences sur la mémoire de l'eau restent contestées par la majorité de la communauté scientifique et ne remplacent aucun avis médical.</p>
  <p>Illustrations : créations originales pour ce site (voir la page Galerie).</p>
 </footer>
@@ -503,6 +509,7 @@ function route(){
  document.title=(id==="accueil"?"":PAGES[k].t+" · ")+"La Mémoire de l'Eau";
  $("#menu").classList.remove("open");$("#burger").setAttribute("aria-expanded","false");
  if(location.hash!=="#sommaire")scrollTo({top:0,behavior:"instant"});
+ if(window.prologueAudio){id==="conference"?prologueAudio.enter():prologueAudio.leave()}
 }
 addEventListener("hashchange",route);
 $("#burger").addEventListener("click",()=>{const o=$("#menu").classList.toggle("open");$("#burger").setAttribute("aria-expanded",o)});
@@ -705,6 +712,30 @@ const CREDITS={1:"",2:"",3:"",4:"",5:"",6:"",7:""}; // ex. 1:"Photo : Auteur, li
  }
  requestAnimationFrame(frame);
  if(reduce)frame(5000);
+})();
+
+/* ===== Audio du prologue (fichier : audio/prologue.mp3) ===== */
+(function(){
+ const BASES=["audio/prologue","audio/Prologue","prologue","photos/prologue"],EXTS=["mp3","m4a","ogg","wav","mp4","MP3"];
+ const au=new Audio();au.preload="auto";au.loop=false;let list=[],k=0,ready=false,wanted=true,btn=null;
+ BASES.forEach(b=>EXTS.forEach(e=>list.push(b+"."+e)));
+ const ICON_P='<svg viewBox="0 0 24 24"><path d="M5 9v6h4l5 4V5L9 9H5zm11.5 3a4.5 4.5 0 0 0-2-3.7v7.4a4.5 4.5 0 0 0 2-3.7z"/></svg>';
+ const ICON_S='<svg viewBox="0 0 24 24"><path d="M5 9v6h4l5 4V5L9 9H5zm12.6.4L16.2 8.8 14 11l-2.2-2.2-1.4 1.4L12.6 12.4l-2.2 2.2 1.4 1.4L14 13.8l2.2 2.2 1.4-1.4-2.2-2.2z"/></svg>';
+ function paint(){if(!btn)return;const on=!au.paused;btn.classList.toggle("on",on);btn.setAttribute("aria-pressed",on);btn.innerHTML=(on?ICON_S+'<span class="eq"><i></i><i></i><i></i></span> Couper le son':ICON_P+' Écouter la voix de l\'auteur')}
+ function tryNext(){if(k>=list.length){btn&&(btn.hidden=true);return}au.src=list[k++];au.load()}
+ au.addEventListener("error",tryNext);
+ au.addEventListener("canplay",()=>{if(ready)return;ready=true;btn&&(btn.hidden=false);if(onConf())start()});
+ au.addEventListener("play",paint);au.addEventListener("pause",paint);au.addEventListener("ended",()=>{au.currentTime=0;paint()});
+ const onConf=()=>location.hash==="#conference";
+ function start(){if(!ready)return;const p=au.play();if(p&&p.catch)p.catch(()=>paint())}
+ function stop(){au.pause();au.currentTime=0;paint()}
+ window.prologueAudio={enter(){if(wanted)start()},leave(){stop()}};
+ function mount(){const sm=document.querySelector("#chapters details summary");if(!sm||sm.querySelector(".aud"))return;
+  btn=document.createElement("button");btn.type="button";btn.className="aud";btn.hidden=!ready;
+  btn.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();if(au.paused){wanted=true;start()}else{wanted=false;au.pause()}});
+  sm.appendChild(btn);paint()}
+ window.addEventListener("load",()=>{mount();tryNext()});
+ new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body>
