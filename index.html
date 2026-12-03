@@ -365,7 +365,7 @@ q.cit{quotes:none;color:var(--quote);font-style:italic;background:linear-gradien
 
 <div class="pager" id="pager"></div>
 </main>
-<footer>
+<footer data-v="v12-livres">
  <p>Site de présentation, ouvrage de curiosité et de réflexion. Les propos ésotériques engagent leurs auteurs. Les expériences sur la mémoire de l'eau restent contestées par la majorité de la communauté scientifique et ne remplacent aucun avis médical.</p>
  <p>Illustrations : créations originales pour ce site (voir la page Galerie).</p>
 </footer>
@@ -558,7 +558,7 @@ function books(){
  const draw=f=>{
   g.innerHTML=BOOKS.map((b,i)=>[b,i+1]).filter(([b])=>f==="all"||b.c===f).map(([b,n])=>`<article class="book"><div class="spine" data-n="${n}"></div><div><b>${b.t}</b><span class="by">${b.a}</span><p>${b.d}</p></div></article>`).join("");
   g.querySelectorAll(".spine").forEach(sp=>findBook(+sp.dataset.n).then(u=>{
-   if(!u){sp.innerHTML=draft;return}
+   if(!u){sp.innerHTML=draft+`<small style="position:absolute;left:0;right:0;bottom:2px;text-align:center;font:9px Jost,sans-serif;color:#ffd9d9">livre${sp.dataset.n}.jpg introuvable</small>`;return}
    const im=document.createElement("img");im.alt="Couverture : "+BOOKS[sp.dataset.n-1].t;im.decoding="async";im.src=u;sp.appendChild(im);requestAnimationFrame(()=>im.classList.add("on"));
   }));
  };
