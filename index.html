@@ -6,7 +6,7 @@
 <title>La Mémoire de l'Eau</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@400;500;600&family=Cinzel:wght@500;600&display=swap" rel="stylesheet">
 <style>
 /* Palette : abysses, océan, turquoise, écume, or pâle. Mise en page : site à pages (une vue à la fois), bandeau illustré par page, cartes illustrées, couleur d'accent propre à chaque page. */
 :root{
@@ -215,6 +215,25 @@ footer a{color:var(--foam)}
 .sb b i{font-size:1.05rem;font-weight:700}
 .sb b i,.tile .n,.sechead,.num{font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
 .sb b i{font-size:1.2rem;color:var(--gold)}
+/* accueil aéré : une seule page-écran, polices et verre dépoli */
+.hero{min-height:calc(100svh - 62px);display:flex;align-items:center;padding:18px 0 28px}
+.hero .hgrid{width:100%;column-gap:clamp(36px,7vw,120px);grid-template-columns:minmax(210px,1fr) minmax(0,1.35fr) minmax(210px,1fr)}
+.hero .eyebrow{font-family:"Cinzel",var(--display),serif;font-size:.8rem;letter-spacing:.42em;font-weight:500}
+.hero .lead{max-width:580px;margin:22px auto 0;padding:20px 30px;font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(1.15rem,1.9vw,1.5rem);line-height:1.45;color:#fff;text-shadow:none;position:relative;overflow:hidden;border-radius:24px;border:1px solid rgba(190,235,248,.38);background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(63,193,211,.08) 55%,rgba(255,255,255,.05));backdrop-filter:blur(12px) saturate(1.35);-webkit-backdrop-filter:blur(12px) saturate(1.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -18px 30px rgba(19,128,168,.18),0 20px 44px rgba(2,20,36,.35)}
+.hero .lead::after{content:"";position:absolute;top:0;bottom:0;width:45%;left:-60%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.2),transparent);transform:skewX(-18deg);animation:shine 8s ease-in-out infinite}
+@keyframes shine{0%,55%{left:-60%}100%{left:130%}}
+.hero .cta{margin-top:24px;font-family:"Cinzel",var(--body),sans-serif;letter-spacing:.14em;text-transform:uppercase;font-size:.85rem;font-weight:600;padding:15px 32px}
+.sb b{font-family:"Cinzel",var(--display),serif;font-size:1.02rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase}
+.sb:hover b,.sb:focus-visible b{letter-spacing:.14em}
+.sb b i{font-family:var(--display);font-size:1.35rem;letter-spacing:0;vertical-align:-.08em}
+.side{gap:14px}
+.sechead{margin-top:70px}
+@media(max-width:960px){.hero{min-height:0;display:block;padding-top:28px}.hero .hgrid{column-gap:16px}.sb b{font-size:.9rem}}
+.hero h1{white-space:nowrap;font-size:clamp(2.4rem,5vw,5rem)}
+.hero .hgrid{grid-template-columns:minmax(190px,.85fr) minmax(0,1.6fr) minmax(190px,.85fr);column-gap:clamp(28px,5vw,90px)}
+@media(max-width:960px){.hero h1{font-size:clamp(2.4rem,9vw,4rem)}.hero .hgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.hero .hgrid{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(2.6rem,5.8vw,5.6rem)}
 </style>
 </head>
 <body>
