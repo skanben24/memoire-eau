@@ -234,6 +234,15 @@ footer a{color:var(--foam)}
 @media(max-width:960px){.hero h1{font-size:clamp(2.4rem,9vw,4rem)}.hero .hgrid{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.hero .hgrid{grid-template-columns:1fr}}
 .hero h1{font-size:clamp(2.6rem,5.8vw,5.6rem)}
+.hero .cta{margin-top:44px}
+:root{--quote:#f6dca0}
+.tcard blockquote,.quote-band p,.q p,.tribute .end{color:var(--quote)}
+.tcard blockquote{border-left-color:var(--quote)}
+.q{border-top-color:var(--quote)!important}
+.quote-band cite{color:var(--foam)}
+q.cit{quotes:none;color:var(--quote);font-style:italic;background:linear-gradient(transparent 62%,rgba(246,220,160,.14) 62%)}
+.tile b .tn{font-style:normal;color:var(--gold);margin-right:10px;font-size:1.25rem;font-variant-numeric:lining-nums}
+.tile b .tn::after{content:" ·";margin-left:6px;color:var(--ink-soft)}
 </style>
 </head>
 <body>
@@ -474,7 +483,7 @@ document.querySelectorAll("[data-art]").forEach(e=>e.innerHTML=art(e.dataset.art
 /* ---- nav + routeur ---- */
 const nav=$("#navlist");
 nav.innerHTML=PAGES.map(p=>`<li><a href="#${p.id}" data-id="${p.id}">${p.t}</a></li>`).join("");
-$("#tiles").innerHTML=PAGES.slice(1).map((p,k)=>`<a class="tile" href="#${p.id}" style="--c:${p.c}"><div class="pic"><span class="n">${k+1}</span>${art(p.art)}</div><div class="bd"><b>${p.t}</b><span class="d">${p.d}</span><span class="go">Ouvrir la page →</span></div></a>`).join("");
+$("#tiles").innerHTML=PAGES.slice(1).map((p,k)=>`<a class="tile" href="#${p.id}" style="--c:${p.c}"><div class="pic">${art(p.art)}</div><div class="bd"><b><i class="tn">${k+1}</i>${p.t}</b><span class="d">${p.d}</span><span class="go">Ouvrir la page →</span></div></a>`).join("");
 const sb=(p,k)=>`<a class="sb" href="#${p.id}" style="--c:${p.c}"><b><i>${k+1}</i>${p.t}</b><span class="pop">${p.d}</span></a>`;
 $("#sideL").innerHTML=PAGES.slice(1,5).map((p,k)=>sb(p,k)).join("");
 $("#sideR").innerHTML=PAGES.slice(5).map((p,k)=>sb(p,k+4)).join("");
@@ -542,17 +551,18 @@ function quotes(){
  const draw=f=>g.innerHTML=QUOTES.filter(q=>f==="all"||q.g===f).map(q=>`<article class="q" style="border-top-color:${q.g==="mono"?"#ecd18a":"#3fc1d3"}"><div class="who">${q.w}</div><p>${q.p}</p><div class="ref">${q.r}</div></article>`).join("");
  bar.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;bar.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw(b.dataset.f)});draw("all");
 }
+const cit=t=>t.replace(/«[^»]*»/g,m=>`<q class="cit">${m}</q>`);
 function chapters(){
  const c=$("#chapters");
- c.innerHTML=CHAPTERS.map((ch,i)=>`<details class="chap" ${i===0?"open":""}><summary>${ch[0]}</summary><div class="txt">${ch[1].map(p=>`<p>${p}</p>`).join("")}</div></details>`).join("");
+ c.innerHTML=CHAPTERS.map((ch,i)=>`<details class="chap" ${i===0?"open":""}><summary>${ch[0]}</summary><div class="txt">${ch[1].map(p=>`<p>${cit(p)}</p>`).join("")}</div></details>`).join("");
  const orig=CHAPTERS.map(ch=>ch[1]);
  $("#tsearch").addEventListener("input",e=>{
   const q=e.target.value.trim().toLowerCase();
   c.querySelectorAll("details").forEach((d,i)=>{
    let hit=false;
    d.querySelector(".txt").innerHTML=orig[i].map(p=>{
-     if(!q||p.toLowerCase().indexOf(q)<0)return `<p>${p}</p>`;hit=true;
-     const re=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi");return `<p>${p.replace(re,m=>`<mark>${m}</mark>`)}</p>`}).join("");
+     if(!q||p.toLowerCase().indexOf(q)<0)return `<p>${cit(p)}</p>`;hit=true;
+     const re=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi");return `<p>${cit(p.replace(re,m=>`<mark>${m}</mark>`))}</p>`}).join("");
    d.open=q?hit:(i===0);d.style.display=(!q||hit)?"":"none";
   });
  });
